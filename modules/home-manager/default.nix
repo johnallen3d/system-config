@@ -79,6 +79,9 @@ EOF
   '';
 in {
   home.stateVersion = "24.05";
+  # flake.nix tracks nixpkgs nixos-unstable and home-manager master together;
+  # disable the release-branch check so twice-yearly branch-off windows don't warn.
+  home.enableNixpkgsReleaseCheck = false;
 
   imports = [
     ./packages

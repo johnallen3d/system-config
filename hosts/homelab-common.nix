@@ -26,6 +26,9 @@
     username = user;
     homeDirectory = "/home/${user}";
     stateVersion = "26.05";
+    # flake.nix tracks nixpkgs nixos-unstable and home-manager master together;
+    # disable the release-branch check so twice-yearly branch-off windows don't warn.
+    enableNixpkgsReleaseCheck = false;
   };
 
   targets.genericLinux = {

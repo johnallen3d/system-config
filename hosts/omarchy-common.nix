@@ -83,6 +83,9 @@ in {
     username = "johna";
     homeDirectory = "/home/johna";
     stateVersion = "26.05";
+    # flake.nix tracks nixpkgs nixos-unstable and home-manager master together;
+    # disable the release-branch check so twice-yearly branch-off windows don't warn.
+    enableNixpkgsReleaseCheck = false;
     packages = [
       (import ../modules/home-manager/packages/fizzy.nix {inherit pkgs;})
       lopPackage
