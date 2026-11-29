@@ -76,6 +76,13 @@ clone_url = "https://github.com/johnallen3d/cue.git"
 hosts = ["config"]
 
 [[personal]]
+# Weekly walking planner (Rust/Axum, deployed on Fly).
+path = "~/dev/src/playground/loopy"
+tracker = "fizzy:6284043/03hbsog4xpsns33yohmzimozm"
+clone_url = "https://github.com/johnallen3d/loopy.git"
+hosts = ["omarchy"]
+
+[[personal]]
 # Browser extension: runs on the Mac. No remote yet, so nothing to clone.
 path = "~/dev/src/playground/repo-jump"
 tracker = "fizzy:6284043/03h8xxdsdxeocbulic6jayzk7"
