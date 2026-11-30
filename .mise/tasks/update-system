@@ -218,7 +218,9 @@ export SYSTEM_CONFIG_SOURCE
 if [[ "${usage_local_only:-false}" == true ]]; then
   rebuild --switch-only
   python3 "$tool_root/.mise/scripts/deployment_state.py" finish "$repo"
+  python3 "$tool_root/.mise/scripts/deployment_state.py" report "$repo" "$payload/report-mac.json" Mac
   echo '[Mac] SUCCESS (Linux hosts explicitly skipped)'
+  python3 "$tool_root/.mise/scripts/deployment_state.py" summary "$repo" "$payload/report-mac.json"
   commit_lock_if_only_change || exit 1
 else
   worker="$tool_root/.mise/scripts/update-system-omarchy"
@@ -239,24 +241,42 @@ else
     linux_pids+=("$!")
   done
   status=0
+  summary_reports=()
+  failed_hosts=()
   if wait "$mac_pid" && python3 "$tool_root/.mise/scripts/deployment_state.py" finish "$repo"; then
     echo '[Mac] SUCCESS'
+    if python3 "$tool_root/.mise/scripts/deployment_state.py" report "$repo" "$payload/report-mac.json" Mac; then
+      summary_reports+=("$payload/report-mac.json")
+    fi
   else
     mac_status=$?
     echo "[Mac] FAILED (exit $mac_status)" >&2
+    failed_hosts+=(Mac)
     status=1
   fi
   # Always collect every outcome, even when the Mac fails first.
   for i in "${!linux_hosts[@]}"; do
+    host="${linux_hosts[$i]}"
     label="${linux_labels[$i]}"
     if wait "${linux_pids[$i]}"; then
       echo "[$label] SUCCESS"
+      if [[ -f "$payload/report-$host.json" ]]; then
+        summary_reports+=("$payload/report-$host.json")
+      fi
     else
       host_status=$?
       echo "[$label] FAILED (exit $host_status)" >&2
+      failed_hosts+=("$label")
       status=1
     fi
   done
+  if (( ${#summary_reports[@]} > 0 )); then
+    summary_args=("${summary_reports[@]}")
+    for failed_label in ${failed_hosts[@]+"${failed_hosts[@]}"}; do
+      summary_args+=(--failed "$failed_label")
+    done
+    python3 "$tool_root/.mise/scripts/deployment_state.py" summary "$repo" "${summary_args[@]}"
+  fi
   if ! python3 "$worker" check "$repo" "$payload"; then
     status=1
   fi

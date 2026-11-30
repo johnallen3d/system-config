@@ -104,12 +104,19 @@ def current_generation():
     return str(path.resolve())
 
 
-def evaluated_generation(repo):
+def local_hostname():
     if sys.platform == "darwin":
-        attribute = f'darwinConfigurations."{run("scutil", "--get", "LocalHostName")}".system.outPath'
+        return run("scutil", "--get", "LocalHostName")
+    return socket.gethostname().split(".")[0]
+
+
+def evaluated_generation(repo):
+    host = local_hostname()
+    if sys.platform == "darwin":
+        attribute = f'darwinConfigurations."{host}".system.outPath'
     else:
         # Omarchy hosts select homeConfigurations."johna@<short hostname>".
-        attribute = f'homeConfigurations."johna@{socket.gethostname().split(".")[0]}".activationPackage.outPath'
+        attribute = f'homeConfigurations."johna@{host}".activationPackage.outPath'
     return run("nix", "--extra-experimental-features", "nix-command flakes", "eval", "--raw", "--impure",
                "--no-update-lock-file", "--no-write-lock-file", f"path:{repo}#{attribute}")
 
@@ -124,8 +131,153 @@ def layer(repo, owner=None):
     bases = git(repo, "merge-base", "--all", main, "HEAD").splitlines()
     if len(bases) != 1:
         raise RuntimeError("Task must have a unique merge base with local main")
-    return {"owner": owner or branch, "origin": str(repo.resolve()), "head": git(repo, "rev-parse", "HEAD"),
-            "base": bases[0], "tree": source_tree(repo)}
+    return {"owner": owner or branch, "origin": str(repo.resolve()), "origin_host": local_hostname(),
+            "head": git(repo, "rev-parse", "HEAD"), "base": bases[0], "tree": source_tree(repo)}
+
+
+def is_local_origin(repo, item):
+    origin_host = item.get("origin_host")
+    if origin_host:
+        return origin_host == local_hostname()
+    origin = item.get("origin")
+    if not origin:
+        return True
+    # Legacy receipts (before origin_host) distinguish Mac (/Users/...) vs Linux (/home/...).
+    origin_path = Path(os.path.realpath(origin))
+    root = primary(repo)
+    home = Path.home().resolve()
+    if origin_path == root or root in origin_path.parents or home in origin_path.parents:
+        return True
+    if sys.platform == "darwin" and origin.startswith("/home/"):
+        return False
+    if sys.platform != "darwin" and origin.startswith("/Users/"):
+        return False
+    return True
+
+
+def registered_worktree_paths(repo):
+    root = primary(repo)
+    return {Path(fields["worktree"]).resolve()
+            for fields in worktrees(root)
+            if "prunable" not in fields}
+
+
+def orphan_reasons(repo, item, registered=None):
+    reasons = []
+    origin = item.get("origin")
+    if not origin:
+        reasons.append("origin path missing from receipt")
+    else:
+        origin_path = Path(origin)
+        if not origin_path.is_dir():
+            reasons.append("origin worktree path missing")
+        else:
+            live = registered_worktree_paths(repo) if registered is None else registered
+            if origin_path.resolve() not in live:
+                reasons.append("origin path is not a registered worktree")
+    owner = item.get("owner", "")
+    branch_exists = bool(owner) and subprocess.run(
+        ["git", "-C", str(repo), "show-ref", "--verify", "--quiet", f"refs/heads/{owner}"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    ).returncode == 0
+    if not branch_exists:
+        reasons.append(f"branch {owner!r} missing in repo")
+    return reasons
+
+
+def inspect_layers(repo, layers):
+    live = registered_worktree_paths(repo)
+    result = []
+    for item in layers:
+        local_origin = is_local_origin(repo, item)
+        missing = orphan_reasons(repo, item, live) if local_origin else []
+        result.append({
+            "owner": item["owner"],
+            "origin": item.get("origin", ""),
+            "origin_host": item.get("origin_host", ""),
+            "tree": item["tree"],
+            "local_origin": local_origin,
+            "missing": missing,
+        })
+    return result
+
+
+def format_orphan_warning(entry, host=None):
+    prefix = f"[deployment][{host}]" if host else "[deployment]"
+    origin = entry.get("origin") or "<unknown>"
+    reasons = ", ".join(entry["missing"])
+    return (f"{prefix} WARNING: Preserving orphaned active layer {entry['owner']!r} "
+            f"(origin {origin}, tree {entry['tree'][:12]}): {reasons}. "
+            f"Layer is kept safely; integrate or reconcile explicitly.")
+
+
+def host_report(repo, directory, label=None):
+    record = json.loads((directory / "active.json").read_text())
+    return {
+        "host": label or local_hostname(),
+        "hostname": local_hostname(),
+        "main": record["main"],
+        "layers": inspect_layers(repo, record.get("layers", [])),
+    }
+
+
+def format_layer_entry(entry):
+    owner = "main (uncommitted)" if entry["owner"] == "main" else entry["owner"]
+    origin = entry.get("origin") or "<unknown>"
+    detail = f"{owner} (tree {entry['tree'][:12]}, origin {origin}"
+    if not entry.get("local_origin") and entry.get("origin_host"):
+        detail += f" on {entry['origin_host']}"
+    detail += ")"
+    if entry.get("missing"):
+        detail += f" [ORPHANED: {', '.join(entry['missing'])}]"
+    elif not entry.get("local_origin") and not entry.get("verified_on"):
+        detail += " [remote origin]"
+    return detail
+
+
+def summarize_hosts(repo, reports, failed=(), stream=None):
+    out = sys.stdout if stream is None else stream
+    live = registered_worktree_paths(repo)
+    host_name = local_hostname()
+    enriched = []
+    for report in reports:
+        layers = []
+        for entry in report.get("layers", []):
+            item = dict(entry)
+            if not item.get("local_origin") and is_local_origin(repo, item):
+                item["missing"] = orphan_reasons(repo, item, live)
+                item["verified_on"] = host_name
+            layers.append(item)
+        enriched.append(dict(report, layers=layers))
+
+    signatures = {frozenset((item["owner"], item["tree"]) for item in r["layers"]) for r in enriched}
+    drifted = len(enriched) > 1 and len(signatures) > 1
+    orphaned = [(r["host"], item) for r in enriched for item in r["layers"] if item.get("missing")]
+    has_layers = any(r["layers"] for r in enriched)
+
+    if not has_layers and not drifted and not orphaned:
+        hosts = ", ".join(r["host"] for r in enriched)
+        suffix = f"; failed/unreported: {', '.join(failed)}" if failed else ""
+        qualifier = "all on main" if len(enriched) > 1 else "on main"
+        print(f"[deployment] Active layers: none ({hosts} {qualifier}{suffix})", file=out, flush=True)
+        return
+
+    print("[deployment] Active layers by host:", file=out, flush=True)
+    for r in enriched:
+        if r["layers"]:
+            rendered = "; ".join(format_layer_entry(item) for item in r["layers"])
+        else:
+            rendered = "none (main)"
+        print(f"  {r['host']}: {rendered}", file=out, flush=True)
+    for host in failed:
+        print(f"  {host}: unavailable (deployment failed)", file=out, flush=True)
+    if drifted:
+        hosts = ", ".join(r["host"] for r in enriched)
+        print(f"[deployment] WARNING: Host layer drift detected across {hosts} — hosts do not carry the same active layers!", file=out, flush=True)
+    for host, item in orphaned:
+        origin = item.get("origin") or "<unknown>"
+        reasons = ", ".join(item["missing"])
+        print(f"[deployment] WARNING: Orphaned active layer preserved on {host}: {item['owner']!r} (origin {origin}, tree {item['tree'][:12]}): {reasons}", file=out, flush=True)
 
 
 def entries(repo, tree):
@@ -415,9 +567,14 @@ def plan(repo, directory, incoming=None):
     # this task's incoming changes. Active/pending receipts remain untouched.
     preserved = retire_formatted_integrations(repo, main, previous["layers"], previous["generation"])
     preserved = retire_superseded_integrations(repo, main, dict(previous, layers=preserved))
-    layers =[item for item in preserved if item["owner"] != incoming["owner"]] + [incoming]
+    layers = [item for item in preserved if item["owner"] != incoming["owner"]] + [incoming]
     tree = compose(repo, main, layers)
     layers = normalize(repo, main, layers)
+    host = local_hostname()
+    carried = [item for item in layers if item["owner"] != incoming["owner"]]
+    for entry in inspect_layers(repo, carried):
+        if entry["missing"]:
+            print(format_orphan_warning(entry, host=host), file=sys.stderr, flush=True)
     source = materialize(repo, main, tree)
     record = {"version": 2, "repository": str(primary(repo)), "main": main, "tree": tree,
               "source": str(source), "layers": layers, "generation": evaluated_generation(source),
@@ -426,7 +583,8 @@ def plan(repo, directory, incoming=None):
     check_cancelled()
     pin(repo, record)
     atomic_json(directory / "pending.json", record)
-    print(f"[deployment] Source {source}; owners: {', '.join(item['owner'] for item in layers)}", file=sys.stderr, flush=True)
+    owners = ", ".join(item["owner"] for item in layers) or "main"
+    print(f"[deployment][{host}] Source {source}; owners: {owners}", file=sys.stderr, flush=True)
     return record
 
 
@@ -586,6 +744,25 @@ def main():
         with lock(directory, "prune " + str(repo)):
             active(repo, directory)
             prune(repo, directory, keep=(repo,))
+    elif mode == "report":
+        label = sys.argv[4] if len(sys.argv) > 4 else None
+        report = host_report(repo, directory, label=label)
+        Path(sys.argv[3]).write_text(json.dumps(report))
+    elif mode == "summary":
+        report_paths, failed = [], []
+        args = sys.argv[3:]
+        i = 0
+        while i < len(args):
+            if args[i] == "--failed":
+                if i + 1 >= len(args):
+                    raise RuntimeError("--failed requires a host label")
+                failed.append(args[i + 1])
+                i += 2
+            else:
+                report_paths.append(Path(args[i]))
+                i += 1
+        reports = [json.loads(path.read_text()) for path in report_paths]
+        summarize_hosts(repo, reports, failed=failed)
     elif mode == "status":
         lock_path = directory / "lock"
         busy = False
@@ -601,6 +778,24 @@ def main():
             path = directory / name
             print(f"{name}: {path.read_text() if path.exists() else 'missing'}")
         print(f"installed: {current_generation()}")
+        active_path = directory / "active.json"
+        if active_path.exists():
+            try:
+                record = json.loads(active_path.read_text())
+                inspected = inspect_layers(repo, record.get("layers", []))
+            except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
+                print(f"WARNING: Could not inspect active layers: {error}")
+            else:
+                if not inspected:
+                    print("active layers: none (main)")
+                else:
+                    print("active layers:")
+                    for entry in inspected:
+                        print(f"  - {format_layer_entry(entry)}")
+                    host = local_hostname()
+                    for entry in inspected:
+                        if entry["missing"]:
+                            print(format_orphan_warning(entry, host=host))
     else:
         raise RuntimeError(f"Unknown mode: {mode}")
     return 0

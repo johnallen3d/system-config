@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 
 import deployment_state as coordination
@@ -20,6 +21,7 @@ import deployment_state as coordination
 # Every Omarchy host has homeConfigurations."johna@<host>" and runs this worker.
 HOSTS = ("omarchy", "miller", "drummer")
 LABEL = "Linux"
+REPORT_PREFIX = "__SYSTEM_CONFIG_DEPLOY_REPORT__:"
 
 
 def ssh(host):
@@ -173,7 +175,32 @@ trap 'rm -rf "$directory"' EXIT
 base64 --decode <<'UPDATE_SYSTEM_PAYLOAD' | tar -xzf - -C "$directory"
 """ + base64.b64encode(archive.read_bytes()).decode() + "\nUPDATE_SYSTEM_PAYLOAD\n" + \
         'python3 "$directory/worker.py" remote "$directory"\n'
-    subprocess.run(ssh(host), input=script, text=True, check=True)
+    report_path = directory / f"report-{host}.json"
+    if report_path.exists():
+        report_path.unlink()
+    proc = subprocess.Popen(ssh(host), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+    def feed():
+        try:
+            proc.stdin.write(script)
+        except OSError:
+            pass
+        finally:
+            proc.stdin.close()
+
+    writer = threading.Thread(target=feed, daemon=True)
+    writer.start()
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        if line.startswith(REPORT_PREFIX):
+            report_path.write_text(line.removeprefix(REPORT_PREFIX).strip())
+        else:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+    writer.join()
+    returncode = proc.wait()
+    if returncode != 0:
+        raise subprocess.CalledProcessError(returncode, proc.args)
 
 
 def verify_files(generation):
@@ -265,7 +292,7 @@ def remote_locked(directory):
     if incoming["tree"] != tree:
         raise RuntimeError("Task ownership layer does not match transported source")
     record = coordination.plan(repo, coordination.state_dir(), incoming)
-    activate_omarchy(repo, record)
+    activate_omarchy(repo, record, emit_report=True)
 
 
 def local(repo):
@@ -273,10 +300,10 @@ def local(repo):
     if sys.platform != "linux" or str(Path.home()) != "/home/johna":
         raise RuntimeError("Unexpected Linux deployment host/user")
     with coordination.lock(coordination.state_dir(), str(repo)), coordination.temporary_sources():
-        activate_omarchy(repo, coordination.plan(repo, coordination.state_dir()))
+        activate_omarchy(repo, coordination.plan(repo, coordination.state_dir()), emit_report=False)
 
 
-def activate_omarchy(repo, record):
+def activate_omarchy(repo, record, emit_report=False):
     task, tree = Path(record["source"]), record["tree"]
     host = local_host()
     logs = Path.home() / ".local/state/system-config/logs"
@@ -309,6 +336,11 @@ def activate_omarchy(repo, record):
     check_nix_system(task)
     coordination.finish(repo, coordination.state_dir())
     print(f"[{LABEL}] Active generation: {generation}", flush=True)
+    report = coordination.host_report(repo, coordination.state_dir(), label=LABEL)
+    if emit_report:
+        print(f"{REPORT_PREFIX}{json.dumps(report)}", flush=True)
+    else:
+        coordination.summarize_hosts(repo, [report])
 
 
 def main():

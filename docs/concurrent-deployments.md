@@ -42,7 +42,9 @@ mise exec -- python3 "$coordinator" status "$task_path"
 ```
 
 Status reports the actual kernel-lock state, last lock holder metadata, active
-and pending receipts, and the installed generation. Stale lock metadata is not
+and pending receipts, the installed generation, and active layers (warning
+prominently if any local-origin active layer's origin worktree path or owner
+branch is missing). Stale lock metadata is not
 an active lock. Receipts live at `~/.local/state/system-config/deployment`, outside
 Pi/Claude profiles. They contain Git identifiers, task branch owners, origin
 paths, generation paths, and pinned Git snapshots, never credentials or session data.
@@ -116,6 +118,12 @@ out-of-band commands or a privileged process killing a deployment's process tree
   overlays need not be imported into another host's task source. Linux hosts still
   synchronizes only clean, fast-forwardable integrated main history and receives
   only intended source, not profiles or credentials.
+- When planning carries forward a local-origin active layer whose origin worktree
+  path or owner branch no longer exists on that host, `deployment_state.py`
+  preserves the pinned layer safely (never silently dropping it) and emits a
+  prominent warning naming the owner, origin, and what is missing. `update-system`
+  and `system-config-deploy` also report active non-`main` layers per host and
+  flag host-to-host layer drift or preserved orphaned layers.
 
 An active receipt binds the exact generation to reproducible composite source.
 A pending receipt is written before activation. Success records it as active;
