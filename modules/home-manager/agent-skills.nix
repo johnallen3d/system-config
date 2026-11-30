@@ -35,15 +35,17 @@
     ".config/claude-personal/skills/authoring-commits/SKILL.md"
   ];
   # Personal-only procedures moved out of the always-loaded instructions.
-  personalSkills = lib.concatMapAttrs (name: source: {
-    ".config/pi/skills/${name}/SKILL.md".source = source;
-    ".config/claude-personal/skills/${name}/SKILL.md".source = source;
-  }) {
+  personalSkillSources = {
     delegating-to-subagents = ./agent-skills/delegating-to-subagents/SKILL.md;
     home-assistant = ./agent-skills/home-assistant/SKILL.md;
     implementation-attribution = ./agent-skills/implementation-attribution/SKILL.md;
     shepherd = ./agent-skills/shepherd/SKILL.md;
   };
+  personalSkills = lib.concatMapAttrs (name: source: {
+    ".config/pi/skills/${name}/SKILL.md".source = source;
+    ".config/claude-personal/skills/${name}/SKILL.md".source = source;
+  })
+  personalSkillSources;
 in {
   # Personal policy must not enter global discovery or either work profile.
   # Manage files, not whole skill directories or mutable plugin/package caches.
@@ -113,13 +115,31 @@ in {
     fi
   '';
 
+  # Clear any personal Claude shared-skills mirror link whose name is now
+  # managed as a personal skill before Home Manager checks for collisions.
+  home.activation.personalClaudeSkillMigration = lib.hm.dag.entryBefore ["checkLinkTargets"] ''
+    shared="$HOME/.agents/skills"
+    dest="$HOME/.config/claude-personal/skills"
+    for name in ${lib.escapeShellArgs (builtins.attrNames personalSkillSources)}; do
+      target="$dest/$name"
+      [ -L "$target" ] || continue
+      case "$(readlink "$target")" in
+        "$shared/$name"|"$shared/$name"/)
+          $DRY_RUN_CMD rm "$target"
+          ;;
+      esac
+    done
+  '';
+
   # Personal Claude used to alias the entire shared skills directory. Preserve
   # access to its other shared skills without putting personal skills there.
   home.activation.personalClaudeSharedSkills = lib.hm.dag.entryAfter ["linkGeneration"] ''
     for shared in "$HOME/.agents/skills/"*; do
       [ -e "$shared" ] || continue
       name="''${shared##*/}"
-      [ "$name" != authoring-commits ] || continue
+      case "$name" in
+        authoring-commits${lib.concatMapStrings (n: "|${n}") (builtins.attrNames personalSkillSources)}) continue ;;
+      esac
       target="$HOME/.config/claude-personal/skills/$name"
       if [ ! -e "$target" ] && [ ! -L "$target" ]; then
         $DRY_RUN_CMD ln -s "$shared" "$target"
