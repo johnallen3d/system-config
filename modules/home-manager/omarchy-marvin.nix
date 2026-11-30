@@ -20,10 +20,36 @@
   lanPort = 4410;
   # Omarchy's reserved physical LAN address, never the Tailscale interface.
   lanAddress = "192.168.4.26";
+  # Home Assistant static LAN address (used for Ember Mug 2 telemetry).
+  haUrl = "http://192.168.5.10:8123";
   # Vault tasks shell out to vlt from the Home Manager profile, which the user
   # manager's PATH lacks. Environment= can't extend PATH, so prepend here.
+  # Fetch the Home Assistant token from Doppler into the service's private
+  # tmpfs RuntimeDirectory so neither the token nor DOPPLER_* env vars enter
+  # marvin or its vault child processes, while keeping an encrypted offline
+  # fallback in StateDirectory (matching omarchy-credits.nix).
   start = pkgs.writeShellScript "marvin-start" ''
     export PATH="${config.home.profileDirectory}/bin''${PATH:+:$PATH}"
+    if [ -n "''${RUNTIME_DIRECTORY:-}" ] && [ -n "''${STATE_DIRECTORY:-}" ]; then
+      ha_token_file="$RUNTIME_DIRECTORY/ha-token"
+      if ${lib.getExe pkgs.doppler} run --no-read-env --no-check-version \
+        --project home-assistant --config prod \
+        --only-secrets HOME_ASSISTANT_API_KEY \
+        --fallback="$STATE_DIRECTORY/doppler-fallback.json" -- \
+        ${pkgs.bash}/bin/bash -euo pipefail -c '
+          umask 077
+          [ -n "''${HOME_ASSISTANT_API_KEY:-}" ]
+          ${pkgs.coreutils}/bin/rm -f "$1"
+          printf "%s\n" "$HOME_ASSISTANT_API_KEY" > "$1"
+        ' _ "$ha_token_file"; then
+        export MARVIN_HA_TOKEN_FILE="$ha_token_file"
+      else
+        ${pkgs.coreutils}/bin/rm -f "$ha_token_file"
+        echo "marvin-start: failed to fetch HOME_ASSISTANT_API_KEY from Doppler; starting without Home Assistant integration" >&2
+      fi
+    else
+      echo "marvin-start: RUNTIME_DIRECTORY or STATE_DIRECTORY unset; starting without Home Assistant integration" >&2
+    fi
     exec ${lib.getExe package}
   '';
   # Chat sidecar talks to the notes/marvin Rex tab via the rex CLI in the Home
@@ -49,7 +75,12 @@ in {
           "MARVIN_BIND=127.0.0.1:${toString port}"
           "VAULT_DIR=${config.home.homeDirectory}/notes"
           "MARVIN_CHAT_URL=http://127.0.0.1:${toString chatPort}"
+          "MARVIN_HA_URL=${haUrl}"
         ];
+        RuntimeDirectory = "marvin";
+        RuntimeDirectoryMode = "0700";
+        StateDirectory = "marvin";
+        StateDirectoryMode = "0700";
         WorkingDirectory = "${config.home.homeDirectory}/notes";
         Restart = "always";
         RestartSec = 5;
