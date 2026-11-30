@@ -67,7 +67,17 @@
       - Make repository changes in a linked worktree on a task branch.
         Read-only work needs none. John may opt out with "no worktree" or
         "work in place"; never infer an exemption.
-      - Before writing, check `git worktree list --porcelain` and
+      - For edits in another Switchyard catalog repository (e.g.
+        `system-config`; check `list_projects` if unsure) from a
+        non-Switchyard, in-place, or different-repo session (e.g. `marvin-chat`
+        in `~/notes`), never run `git worktree add` directly in that
+        repository. Delegate via Switchyard `spawn_task` (passing `project`,
+        `work_item` if known, and a `prompt` with the goal and scope, plus
+        `parent_block`/`parent_session` when `REX_BLOCK`/`REX_SESSION` are set)
+        so the work gets a tracked session on the right host instead of
+        becoming a contextless orphan worktree.
+      - Before writing in the current repository, check
+        `git worktree list --porcelain` and
         `git rev-parse --path-format=absolute --git-dir --git-common-dir`
         (resolve symlinks; a feature branch in the primary checkout is not a
         worktree). Reuse this task's worktree, otherwise create one from local
