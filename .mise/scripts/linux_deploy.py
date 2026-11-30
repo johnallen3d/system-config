@@ -326,7 +326,10 @@ def deploy_host(prepared, host, ssh_pool=None):
         'python3 "$directory/worker.py" remote "$directory"\n'
     )
     report = None
-    proc = subprocess.Popen(ssh(host, ssh_pool=ssh_pool), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    proc = subprocess.Popen(
+        ssh(host, ssh_pool=ssh_pool),
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )
 
     def feed():
         try:
@@ -339,8 +342,15 @@ def deploy_host(prepared, host, ssh_pool=None):
             except OSError:
                 pass
 
+    def drain_stderr():
+        assert proc.stderr is not None
+        for line in proc.stderr:
+            _emit(line, stream=sys.stderr)
+
     writer = threading.Thread(target=feed, daemon=True)
+    stderr_reader = threading.Thread(target=drain_stderr, daemon=True)
     writer.start()
+    stderr_reader.start()
     assert proc.stdout is not None
     for line in proc.stdout:
         if line.startswith(REPORT_PREFIX):
@@ -348,6 +358,7 @@ def deploy_host(prepared, host, ssh_pool=None):
         else:
             _emit(line)
     writer.join()
+    stderr_reader.join()
     returncode = proc.wait()
     if returncode != 0:
         raise subprocess.CalledProcessError(returncode, proc.args)
@@ -413,7 +424,13 @@ def receive(directory, repo):
     bundle_path = directory / "main.bundle"
     old_main = coordination.git(repo, "rev-parse", "refs/heads/main")
     if bundle_path.exists():
-        coordination.git(repo, "bundle", "verify", str(bundle_path))
+        verify = subprocess.run(
+            ["git", "-C", str(repo), "bundle", "verify", "--quiet", str(bundle_path)],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        if verify.returncode != 0:
+            detail = (verify.stderr or verify.stdout).strip()
+            raise RuntimeError(f"Bundle verification failed: {detail or f'exit {verify.returncode}'}")
         bundled = coordination.git(repo, "bundle", "list-heads", str(bundle_path), "refs/heads/main")
         if bundled != f"{main} refs/heads/main":
             raise RuntimeError("Bundle does not match the declared main")
@@ -502,7 +519,7 @@ def activate_linux(repo, draft, emit_report=False):
                 "build", "--no-update-lock-file", "--no-write-lock-file", "--no-link", "--print-out-paths",
                 f'path:{task}#homeConfigurations."johna@{host}".activationPackage',
             ],
-            stdout=subprocess.PIPE, stderr=output, text=True, env=env,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=output, text=True, env=env,
         )
         if result.returncode:
             raise RuntimeError(f"{LABEL} build failed (exit {result.returncode}); inspect {log}")
@@ -513,7 +530,10 @@ def activate_linux(repo, draft, emit_report=False):
             raise RuntimeError("Deployment source changed before activation")
         coordination.record_pending(repo, coordination.state_dir(), draft, generation=str(generation))
         coordination.preactivate(repo, coordination.state_dir())
-        subprocess.run(context + [str(generation / "activate")], stdout=output, stderr=output, env=env, check=True)
+        subprocess.run(
+            context + [str(generation / "activate")],
+            stdin=subprocess.DEVNULL, stdout=output, stderr=output, env=env, check=True,
+        )
     active = (Path.home() / ".local/state/nix/profiles/home-manager").resolve()
     if active != generation:
         raise RuntimeError(f"Activation did not select the built generation; inspect {log}")

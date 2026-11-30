@@ -160,7 +160,7 @@ def verify_locked_tarballs(repo, switch_only=False):
         proc = subprocess.run(
             ["nix", "--extra-experimental-features", "nix-command flakes",
              "flake", "prefetch", "--json", "--option", "tarball-ttl", "0", f"{scheme}+{url}"],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         if proc.returncode != 0:
             return name, url, want, None, None, proc.stderr.strip()
@@ -220,7 +220,7 @@ def mac_sudo_check(source_hint="/private/tmp/system-config-deploy"):
             "--no-update-lock-file", "--no-write-lock-file",
             "--flake", f"path:{source_hint}",
         ],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     if proc.returncode != 0:
         return proc.returncode
@@ -228,7 +228,10 @@ def mac_sudo_check(source_hint="/private/tmp/system-config-deploy"):
 
 
 def restart_mac_service(service):
-    subprocess.run(["launchctl", "kickstart", "-k", f"gui/{os.getuid()}/org.nixos.{service}"], check=False)
+    subprocess.run(
+        ["launchctl", "kickstart", "-k", f"gui/{os.getuid()}/org.nixos.{service}"],
+        stdin=subprocess.DEVNULL, check=False,
+    )
 
 
 def _new_rebuild_log():
@@ -241,10 +244,13 @@ def run_mac_update_only(repo):
     """Run `nix flake update` logged to a temp nix-rebuild log file."""
     raise_nofile_limit()
     log = _new_rebuild_log()
-    print(f"nix-rebuild log: {log}", file=sys.stderr, flush=True)
+    linux_deploy._emit(f"nix-rebuild log: {log}\n", stream=sys.stderr)
     with log.open("w") as out:
-        rc = subprocess.run(["nix", "flake", "update"], cwd=repo, stdout=out, stderr=out).returncode
-    print(f"nix-rebuild log: {log} (exit {rc})", file=sys.stderr, flush=True)
+        rc = subprocess.run(
+            ["nix", "flake", "update"],
+            cwd=repo, stdin=subprocess.DEVNULL, stdout=out, stderr=out,
+        ).returncode
+    linux_deploy._emit(f"nix-rebuild log: {log} (exit {rc})\n", stream=sys.stderr)
     return rc
 
 
@@ -252,7 +258,7 @@ def run_mac_switch(repo, draft):
     """Record deferred pending receipt, run darwin-rebuild switch once, restart borders, finish."""
     raise_nofile_limit()
     log = _new_rebuild_log()
-    print(f"nix-rebuild log: {log}", file=sys.stderr, flush=True)
+    linux_deploy._emit(f"nix-rebuild log: {log}\n", stream=sys.stderr)
     state_dir = coordination.state_dir()
     rc = 1
     try:
@@ -264,11 +270,13 @@ def run_mac_switch(repo, draft):
                 "switch", "--impure", "--no-update-lock-file", "--no-write-lock-file",
                 "--flake", f"path:{draft['source']}",
             ]
-            rc = subprocess.run(cmd, cwd=repo, stdout=out, stderr=out).returncode
+            # Detach stdin so macOS sudo (use_pty) does not switch the controlling
+            # TTY into raw mode (clearing OPOST) while parallel deploys print logs.
+            rc = subprocess.run(cmd, cwd=repo, stdin=subprocess.DEVNULL, stdout=out, stderr=out).returncode
     except Exception as exc:
         with log.open("a") as out:
             out.write(f"[deployment] {exc}\n")
-        print(f"[Mac] {exc}", file=sys.stderr, flush=True)
+        linux_deploy._emit(f"[Mac] {exc}\n", stream=sys.stderr)
         rc = 1
 
     if rc == 0:
@@ -278,12 +286,12 @@ def run_mac_switch(repo, draft):
         except Exception as exc:
             with log.open("a") as out:
                 out.write(f"[deployment] finish failed: {exc}\n")
-            print(f"[Mac] {exc}", file=sys.stderr, flush=True)
+            linux_deploy._emit(f"[Mac] {exc}\n", stream=sys.stderr)
             rc = 1
     else:
         coordination.clear_pending_if_unchanged(state_dir)
 
-    print(f"nix-rebuild log: {log} (exit {rc})", file=sys.stderr, flush=True)
+    linux_deploy._emit(f"nix-rebuild log: {log} (exit {rc})\n", stream=sys.stderr)
     return rc
 
 
@@ -312,7 +320,10 @@ def run_nix_rebuild(repo, switch_only=False, update_only=False, replace=False):
         try:
             with log.open("w") as out:
                 if not switch_only:
-                    upd = subprocess.run(["nix", "flake", "update"], cwd=repo, stdout=out, stderr=out)
+                    upd = subprocess.run(
+                        ["nix", "flake", "update"],
+                        cwd=repo, stdin=subprocess.DEVNULL, stdout=out, stderr=out,
+                    )
                     if upd.returncode != 0:
                         rc = upd.returncode
                         return_now = True
@@ -330,7 +341,7 @@ def run_nix_rebuild(repo, switch_only=False, update_only=False, replace=False):
                         "switch", "--impure", "--no-update-lock-file", "--no-write-lock-file",
                         "--flake", f"path:{draft['source']}",
                     ]
-                    rc = subprocess.run(cmd, cwd=repo, stdout=out, stderr=out).returncode
+                    rc = subprocess.run(cmd, cwd=repo, stdin=subprocess.DEVNULL, stdout=out, stderr=out).returncode
         except Exception as exc:
             with log.open("a") as out:
                 out.write(f"[deployment] {exc}\n")
@@ -489,18 +500,18 @@ def run_update_system(repo, switch_only=False, local_only=False, replace=False, 
                     try:
                         mac_rc = mac_future.result()
                     except Exception as exc:
-                        print(f"[Mac] FAILED ({exc})", file=sys.stderr, flush=True)
+                        linux_deploy._emit(f"[Mac] FAILED ({exc})\n", stream=sys.stderr)
                         failed_hosts.append("Mac")
                         status = 1
                     else:
                         if mac_rc == 0:
-                            print("[Mac] SUCCESS", flush=True)
+                            linux_deploy._emit("[Mac] SUCCESS\n")
                             try:
                                 summary_reports.append(coordination.host_report(repo, state_dir, label="Mac"))
                             except Exception as exc:
-                                print(f"[Mac] WARNING: could not read Mac report: {exc}", file=sys.stderr, flush=True)
+                                linux_deploy._emit(f"[Mac] WARNING: could not read Mac report: {exc}\n", stream=sys.stderr)
                         else:
-                            print(f"[Mac] FAILED (exit {mac_rc})", file=sys.stderr, flush=True)
+                            linux_deploy._emit(f"[Mac] FAILED (exit {mac_rc})\n", stream=sys.stderr)
                             failed_hosts.append("Mac")
                             status = 1
 
@@ -509,15 +520,15 @@ def run_update_system(repo, switch_only=False, local_only=False, replace=False, 
                         try:
                             report = linux_futures[host].result()
                         except subprocess.CalledProcessError as exc:
-                            print(f"[{host_label}] FAILED (exit {exc.returncode})", file=sys.stderr, flush=True)
+                            linux_deploy._emit(f"[{host_label}] FAILED (exit {exc.returncode})\n", stream=sys.stderr)
                             failed_hosts.append(host_label)
                             status = 1
                         except Exception as exc:
-                            print(f"[{host_label}] FAILED ({exc})", file=sys.stderr, flush=True)
+                            linux_deploy._emit(f"[{host_label}] FAILED ({exc})\n", stream=sys.stderr)
                             failed_hosts.append(host_label)
                             status = 1
                         else:
-                            print(f"[{host_label}] SUCCESS", flush=True)
+                            linux_deploy._emit(f"[{host_label}] SUCCESS\n")
                             if report is not None:
                                 summary_reports.append(report)
 
