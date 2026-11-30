@@ -443,7 +443,7 @@ and `hosts/drummer.nix` (2013 Mac Pro,
 [#957](https://app.fizzy.do/6284043/cards/957)) are proxy clients only; hardware is in
 [the host hardware guide](hosts-hardware.md). `flake.nix` builds each with `makeOmarchyHome "<host>"`;
 the Linux worker and coordinator select `homeConfigurations."johna@<hostname -s>"`
-and refuse unknown hostnames (`HOSTS` in `.mise/scripts/update-system-omarchy`).
+and refuse unknown hostnames (`HOSTS` in `.mise/scripts/linux_deploy.py`).
 
 To add a host `$h` (short hostname, user `johna`, Tailscale SSH or sshd reachable
 from the Mac):
@@ -451,8 +451,8 @@ from the Mac):
 1. In the task worktree: add `hosts/$h.nix` importing `./omarchy-common.nix` with
    a unique `services.rex.tailscale.hostname = "rex-$h"`; add
    `"johna@$h" = makeOmarchyHome "$h";` to `flake.nix`; append `$h` to `HOSTS`
-   in `update-system-omarchy`, and to `linux_hosts`/`linux_labels` in
-   `.mise/tasks/update-system` and `.mise/tasks/harness-refresh`.
+   in `.mise/scripts/linux_deploy.py`, and to `linux_hosts`/`linux_labels` in
+   `.mise/tasks/harness-refresh`.
 2. On `$h` (John, sudo): install Nix with the official multi-user installer
    (`curl -L https://nixos.org/nix/install | sh -s -- --daemon --yes`), then
    apply `omarchy-nix-system` (above) from a seeded checkout.

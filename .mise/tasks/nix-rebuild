@@ -3,70 +3,14 @@
 #USAGE flag "--switch-only" help="Skip nix flake update"
 #USAGE flag "--update-only" help="Resolve inputs without building/applying (update-system preparation)"
 #USAGE flag "--replace" help="Explicitly replace a different active non-main source on this host"
-set -uo pipefail
+set -euo pipefail
 
-# Apply the invoking checkout, including linked worktrees, not unrelated main edits.
 tool_root="${SYSTEM_CONFIG_TOOL_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 repo="${SYSTEM_CONFIG_TASK_ROOT:-$tool_root}"
-cd "$repo" || exit
 
-if [[ "${usage_switch_only:-false}" == "true" && "${usage_update_only:-false}" == "true" ]]; then
-  echo "--switch-only cannot be combined with --update-only" >&2
-  exit 2
-fi
+args=(--repo "$repo")
+[[ "${usage_switch_only:-false}" == true ]] && args+=(--switch-only)
+[[ "${usage_update_only:-false}" == true ]] && args+=(--update-only)
+[[ "${usage_replace:-false}" == true ]] && args+=(--replace)
 
-if [[ "${usage_update_only:-false}" != true && "${SYSTEM_CONFIG_COORDINATED:-}" != "$repo" ]]; then
-  exec python3 "$tool_root/.mise/scripts/deployment_state.py" run "$repo" bash "${BASH_SOURCE[0]}" "$@"
-fi
-
-raise_nofile_limit() {
-  local hard_limit
-  hard_limit="$(ulimit -Hn)"
-  ulimit -Sn "$hard_limit"
-}
-
-restart_service() {
-  local service="$1"
-  launchctl kickstart -k "gui/$(id -u)/org.nixos.${service}"
-}
-
-log="$(mktemp -t nix-rebuild.XXXXXX.log)"
-printf 'nix-rebuild log: %s\n' "$log" >&2
-
-(
-  set -e
-  # macOS launchd can leave GUI shells at maxfiles soft=256.
-  # Raise to hard limit so flake input fetches do not hit tarball-cache EMFILE.
-  raise_nofile_limit
-
-  if [[ "${usage_switch_only:-false}" != "true" ]]; then
-    nix flake update
-  fi
-  if [[ "${usage_update_only:-false}" != "true" ]]; then
-    standalone=false
-    if [[ -z "${SYSTEM_CONFIG_SOURCE:-}" ]]; then
-      standalone=true
-      payload="$(mktemp -d)"
-      trap 'rm -rf "$payload"' EXIT
-      plan_args=()
-      if [[ "${usage_replace:-false}" == true ]]; then
-        plan_args+=(--replace)
-      fi
-      python3 "$tool_root/.mise/scripts/deployment_state.py" plan "$repo" "$payload/source" ${plan_args[@]+"${plan_args[@]}"}
-      SYSTEM_CONFIG_SOURCE="$(<"$payload/source")"
-    fi
-    python3 "$tool_root/.mise/scripts/deployment_state.py" guard "$repo"
-    sudo -n /run/current-system/sw/bin/darwin-rebuild switch --impure --no-update-lock-file --no-write-lock-file --flake "path:$SYSTEM_CONFIG_SOURCE"
-    if [[ "$standalone" == true ]]; then
-      python3 "$tool_root/.mise/scripts/deployment_state.py" finish "$repo"
-    fi
-  fi
-) >"$log" 2>&1
-rc=$?
-
-if [[ "$rc" -eq 0 && "${usage_update_only:-false}" != "true" ]]; then
-  restart_service borders
-fi
-
-printf 'nix-rebuild log: %s (exit %d)\n' "$log" "$rc" >&2
-exit "$rc"
+exec python3 "$tool_root/.mise/scripts/update_system.py" nix-rebuild "${args[@]}" "$@"

@@ -8,7 +8,8 @@
   tooling = pkgs.runCommand "system-config-deployment-tools" {} ''
     mkdir -p $out/.mise/{scripts,tasks}
     cp ${../../.mise/scripts/deployment_state.py} $out/.mise/scripts/deployment_state.py
-    cp ${../../.mise/scripts/update-system-omarchy} $out/.mise/scripts/update-system-omarchy
+    cp ${../../.mise/scripts/linux_deploy.py} $out/.mise/scripts/linux_deploy.py
+    cp ${../../.mise/scripts/update_system.py} $out/.mise/scripts/update_system.py
     cp ${../../.mise/tasks/update-system} $out/.mise/tasks/update-system
     cp ${../../.mise/tasks/nix-rebuild} $out/.mise/tasks/nix-rebuild
   '';

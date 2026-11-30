@@ -6,9 +6,9 @@ import fcntl
 import hashlib
 import json
 import os
+from pathlib import Path
 import signal
 import socket
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
@@ -75,7 +75,7 @@ def lock(directory, owner, timeout=600):
                     announced = True
                 if time.monotonic() >= deadline:
                     raise RuntimeError(f"Deployment busy: {busy}; retry after its owner finishes (do not bypass the lock)")
-                time.sleep(.2)
+                time.sleep(0.2)
         handle.seek(0)
         handle.truncate()
         json.dump({"pid": os.getpid(), "owner": owner, "started": time.time()}, handle)
@@ -249,20 +249,28 @@ def snapshot_tree(repo, source):
         return git(source, "write-tree", env=env)
 
 
+def _checkout_tree(repo, tree, destination):
+    """Check out a complete recorded Git tree into destination without .git."""
+    destination.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="deployment-index-") as index:
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(index) / "index"))
+        git(repo, "read-tree", tree, env=env)
+        # Unlike git archive, checkout-index retains export-ignore files and
+        # does not perform export-subst: this is the complete recorded tree.
+        git(repo, "checkout-index", "--all", "--prefix=" + str(destination) + "/", env=env)
+    if snapshot_tree(repo, destination) != tree:
+        raise RuntimeError(f"Deployment source changed; refusing to overwrite {destination}")
+    return destination
+
+
 def materialize(repo, main, tree):
     directory = os.environ.get("SYSTEM_CONFIG_TEMP_ROOT")
     if not directory or not Path(directory).is_dir():
         raise RuntimeError("Deployment source requires the lock owner's temporary directory")
     source = Path(directory) / ("source-" + hashlib.sha256(f"{main}:{tree}".encode()).hexdigest()[:12])
     if not source.exists():
-        source.mkdir()
-        with tempfile.TemporaryDirectory(prefix="deployment-index-") as index:
-            env = dict(os.environ, GIT_INDEX_FILE=str(Path(index) / "index"))
-            git(repo, "read-tree", tree, env=env)
-            # Unlike git archive, checkout-index retains export-ignore files and
-            # does not perform export-subst: this is the complete recorded tree.
-            git(repo, "checkout-index", "--all", "--prefix=" + str(source) + "/", env=env)
-    if snapshot_tree(repo, source) != tree:
+        _checkout_tree(repo, tree, source)
+    elif snapshot_tree(repo, source) != tree:
         raise RuntimeError(f"Deployment source changed; refusing to overwrite {source}")
     return source
 
@@ -304,10 +312,23 @@ def active(repo, directory):
     pending = directory / "pending.json"
     if pending.exists():
         candidate = json.loads(pending.read_text())
-        if candidate["generation"] == current:
+        pending_generation = candidate.get("generation")
+        if pending_generation is not None:
+            if pending_generation == current:
+                validate(repo, candidate)
+                atomic_json(directory / "active.json", durable(candidate))
+                pending.unlink()
+        elif current != candidate.get("previous_generation"):
+            # Deferred-generation activation (e.g., darwin-rebuild switch) was
+            # interrupted after the system profile changed. Re-evaluate the
+            # pinned tree to verify an exact output-path match before recovering.
             validate(repo, candidate)
-            atomic_json(directory / "active.json", durable(candidate))
-            pending.unlink()
+            with tempfile.TemporaryDirectory(prefix="system-config-recover-") as recover_dir:
+                snapshot = _checkout_tree(repo, candidate["tree"], Path(recover_dir).resolve() / "source")
+                if evaluated_generation(snapshot) == current:
+                    candidate["generation"] = current
+                    atomic_json(directory / "active.json", durable(candidate))
+                    pending.unlink()
     path = directory / "active.json"
     if not path.exists():
         raise RuntimeError(
@@ -333,7 +354,8 @@ def pin(repo, record):
         git(repo, "update-ref", f"refs/system-config/trees/{tree}", tree)
 
 
-def plan(repo, directory, incoming=None, replace=False):
+def prepare_plan(repo, directory, incoming=None, replace=False):
+    """Validate single-source provenance and materialize the temp source without running nix eval."""
     check_cancelled()
     previous = active(repo, directory)
     incoming = incoming or layer(repo)
@@ -374,24 +396,52 @@ def plan(repo, directory, incoming=None, replace=False):
     tree = incoming["tree"]
     layers = [] if tree == main_tree else [incoming]
     source = materialize(repo, main, tree)
-    record = {
+    return {
         "version": 2,
         "repository": str(primary(repo)),
         "main": main,
         "tree": tree,
         "source": str(source),
         "layers": layers,
-        "generation": evaluated_generation(source),
+        "generation": None,
         "previous_generation": previous["generation"],
         "previous_main": previous["main"],
         "previous_tree": previous["tree"],
     }
+
+
+def record_pending(repo, directory, record, generation=None):
+    """Pin provenance refs and write pending.json prior to activation."""
     check_cancelled()
-    pin(repo, record)
-    atomic_json(directory / "pending.json", record)
+    pending = dict(record)
+    if generation is not None:
+        pending["generation"] = str(generation)
+    pin(repo, pending)
+    atomic_json(directory / "pending.json", pending)
+    host = local_hostname()
+    layers = pending.get("layers", [])
     owner_label = layers[0]["owner"] if layers else "main"
-    print(f"[deployment][{host}] Source {source}; active source: {owner_label}", file=sys.stderr, flush=True)
-    return record
+    print(f"[deployment][{host}] Source {pending['source']}; active source: {owner_label}", file=sys.stderr, flush=True)
+    return pending
+
+
+def clear_pending_if_unchanged(directory):
+    """Remove an unactivated deferred pending receipt after a failed build."""
+    pending = directory / "pending.json"
+    if not pending.exists():
+        return
+    try:
+        record = json.loads(pending.read_text())
+        if record.get("generation") is None and current_generation() == record.get("previous_generation"):
+            pending.unlink()
+    except (OSError, ValueError, RuntimeError):
+        pass
+
+
+def plan(repo, directory, incoming=None, replace=False):
+    record = prepare_plan(repo, directory, incoming=incoming, replace=replace)
+    generation = evaluated_generation(Path(record["source"]))
+    return record_pending(repo, directory, record, generation=generation)
 
 
 def preactivate(repo, directory):
@@ -402,10 +452,23 @@ def preactivate(repo, directory):
     validate(repo, record, require_source=True)
 
 
-def finish(repo, directory):
+def finish(repo, directory, generation=None):
     record = json.loads((directory / "pending.json").read_text())
-    if current_generation() != record["generation"]:
-        raise RuntimeError("Installed generation does not match planned deployment")
+    installed = current_generation()
+    planned = record.get("generation")
+    if planned is not None:
+        if installed != planned:
+            raise RuntimeError("Installed generation does not match planned deployment")
+    else:
+        target = str(generation) if generation is not None else installed
+        if installed != target:
+            raise RuntimeError("Installed generation does not match built deployment")
+        installed_path = Path(installed)
+        if installed_path.parent != Path("/nix/store"):
+            raise RuntimeError(f"Unexpected installed generation path: {installed}")
+        if sys.platform == "darwin" and "-darwin-system-" not in installed_path.name:
+            raise RuntimeError(f"Unexpected darwin generation path: {installed}")
+        record["generation"] = installed
     validate(repo, record, require_source=True)
     atomic_json(directory / "active.json", durable(record))
     (directory / "pending.json").unlink()
@@ -447,23 +510,28 @@ def main():
         flags = sys.argv[3:]
         if any(flag not in allowed for flag in flags):
             raise RuntimeError("Unknown deployment flag")
-        tool_root = Path(__file__).resolve().parents[2]
-        env = {key: value for key, value in os.environ.items() if not key.startswith(("usage_", "SYSTEM_CONFIG_"))}
-        env.update(SYSTEM_CONFIG_TASK_ROOT=str(repo), SYSTEM_CONFIG_TOOL_ROOT=str(tool_root))
-        env.update({"usage_" + flag[2:].replace("-", "_"): "true" for flag in flags})
-        if sys.platform == "darwin" or "--harness-only" in flags:
-            command = ["bash", str(tool_root / ".mise/tasks/update-system")]
-        else:
-            flag_set = set(flags)
-            if "--switch-only" not in flag_set or not flag_set.issubset({"--switch-only", "--replace"}):
-                raise RuntimeError("Linux activation requires --switch-only (optional --replace); no macOS tasks or implicit input updates")
-            command = [sys.executable, str(tool_root / ".mise/scripts/update-system-omarchy"), "local", str(repo)]
-            if "--replace" in flag_set:
-                command.append("--replace")
+        flag_set = set(flags)
         # The caller already selected mise context. Re-entering mise in this
         # checkout could undo the inherited work profile when invoked from
         # ~/dev/src/amfaro. Preserve that environment while selecting only cwd.
-        return subprocess.run(command, cwd=repo, env=env).returncode
+        os.chdir(repo)
+        if sys.platform == "darwin" or "--harness-only" in flag_set:
+            import update_system
+
+            return update_system.run_update_system(
+                repo,
+                switch_only="--switch-only" in flag_set,
+                local_only="--local-only" in flag_set,
+                replace="--replace" in flag_set,
+                harness_refresh="--harness-refresh" in flag_set,
+                harness_only="--harness-only" in flag_set,
+            )
+        if "--switch-only" not in flag_set or not flag_set.issubset({"--switch-only", "--replace"}):
+            raise RuntimeError("Linux activation requires --switch-only (optional --replace); no macOS tasks or implicit input updates")
+        import linux_deploy
+
+        linux_deploy.local(repo, replace="--replace" in flag_set)
+        return 0
     elif mode == "run":
         with lock(directory, str(repo)) as handle, temporary_sources():
             env = dict(os.environ, SYSTEM_CONFIG_COORDINATED=str(repo))
