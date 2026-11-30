@@ -2,6 +2,7 @@
 #MISE description="Apply darwin-rebuild (updates flake by default); logs to temp file"
 #USAGE flag "--switch-only" help="Skip nix flake update"
 #USAGE flag "--update-only" help="Resolve inputs without building/applying (update-system preparation)"
+#USAGE flag "--replace" help="Explicitly replace a different active non-main source on this host"
 set -uo pipefail
 
 # Apply the invoking checkout, including linked worktrees, not unrelated main edits.
@@ -47,7 +48,11 @@ printf 'nix-rebuild log: %s\n' "$log" >&2
       standalone=true
       payload="$(mktemp -d)"
       trap 'rm -rf "$payload"' EXIT
-      python3 "$tool_root/.mise/scripts/deployment_state.py" plan "$repo" "$payload/source"
+      plan_args=()
+      if [[ "${usage_replace:-false}" == true ]]; then
+        plan_args+=(--replace)
+      fi
+      python3 "$tool_root/.mise/scripts/deployment_state.py" plan "$repo" "$payload/source" ${plan_args[@]+"${plan_args[@]}"}
       SYSTEM_CONFIG_SOURCE="$(<"$payload/source")"
     fi
     python3 "$tool_root/.mise/scripts/deployment_state.py" guard "$repo"

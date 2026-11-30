@@ -133,7 +133,7 @@ def preflight(repo, hosts):
     print(f"[Preflight] {labels} ready (clean main, ancestor of {local_main[:12]})", flush=True)
 
 
-def prepare(repo, directory, planned_source=None):
+def prepare(repo, directory, planned_source=None, replace=False):
     repo = repo.resolve()
     main = git(repo, "rev-parse", "refs/heads/main")
     if planned_source is not None:
@@ -144,7 +144,7 @@ def prepare(repo, directory, planned_source=None):
     if git(repo, "ls-files", "--unmerged"):
         raise RuntimeError("Resolve local Git conflicts before deploying")
     tree = source_tree(repo)
-    manifest = {"main": main, "tree": tree, "layer": coordination.layer(repo)}
+    manifest = {"main": main, "tree": tree, "layer": coordination.layer(repo), "replace": bool(replace)}
     manifest["slug"] = "update-system-" + hashlib.sha256(f"{main}:{tree}".encode()).hexdigest()[:12]
     (directory / "manifest.json").write_text(json.dumps(manifest))
     subprocess.run(["git", "-C", str(repo), "bundle", "create", str(directory / "main.bundle"),
@@ -288,19 +288,20 @@ def remote_locked(directory):
     if sys.platform != "linux" or str(Path.home()) != "/home/johna":
         raise RuntimeError("Unexpected remote host/user")
     repo, tree = receive(directory, Path.home() / "dev/src/system-config")
-    incoming = json.loads((directory / "manifest.json").read_text())["layer"]
+    manifest = json.loads((directory / "manifest.json").read_text())
+    incoming = manifest["layer"]
     if incoming["tree"] != tree:
         raise RuntimeError("Task ownership layer does not match transported source")
-    record = coordination.plan(repo, coordination.state_dir(), incoming)
+    record = coordination.plan(repo, coordination.state_dir(), incoming, replace=bool(manifest.get("replace", False)))
     activate_omarchy(repo, record, emit_report=True)
 
 
-def local(repo):
+def local(repo, replace=False):
     set_label(local_host())
     if sys.platform != "linux" or str(Path.home()) != "/home/johna":
         raise RuntimeError("Unexpected Linux deployment host/user")
     with coordination.lock(coordination.state_dir(), str(repo)), coordination.temporary_sources():
-        activate_omarchy(repo, coordination.plan(repo, coordination.state_dir()), emit_report=False)
+        activate_omarchy(repo, coordination.plan(repo, coordination.state_dir(), replace=replace), emit_report=False)
 
 
 def activate_omarchy(repo, record, emit_report=False):
@@ -348,13 +349,21 @@ def main():
     if mode == "preflight":
         preflight(Path(sys.argv[2]), sys.argv[3:])
     elif mode == "prepare":
-        prepare(Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]) if len(sys.argv) > 4 else None)
+        args = sys.argv[4:]
+        replace = "--replace" in args
+        positional = [arg for arg in args if arg != "--replace"]
+        if len(positional) > 1 or any(arg.startswith("-") for arg in positional):
+            raise RuntimeError(f"Unexpected prepare arguments: {' '.join(args)}")
+        prepare(Path(sys.argv[2]), Path(sys.argv[3]), Path(positional[0]) if positional else None, replace=replace)
     elif mode == "deploy":
         deploy(Path(sys.argv[2]), sys.argv[3])
     elif mode == "remote":
         remote(Path(sys.argv[2]))
     elif mode == "local":
-        local(Path(sys.argv[2]).resolve())
+        extra = sys.argv[3:]
+        if any(flag != "--replace" for flag in extra):
+            raise RuntimeError(f"Unknown local flag: {' '.join(extra)}")
+        local(Path(sys.argv[2]).resolve(), replace="--replace" in extra)
     elif mode == "check":
         manifest = json.loads((Path(sys.argv[3]) / "manifest.json").read_text())
         if git(Path(sys.argv[2]), "rev-parse", "refs/heads/main") != manifest["main"]:

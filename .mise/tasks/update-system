@@ -2,6 +2,7 @@
 #MISE description="Apply Mac, Omarchy, Miller, and Drummer config in parallel; optionally refresh harnesses"
 #USAGE flag "--switch-only" help="Skip flake input updates on both hosts"
 #USAGE flag "--local-only" help="Apply/refresh only the Mac; explicitly skip Omarchy, Miller, and Drummer"
+#USAGE flag "--replace" help="Explicitly replace a different active non-main source on target hosts"
 #USAGE flag "--harness-refresh" help="Refresh Mac, Omarchy, Miller, and Drummer harness packages after all deployments succeed"
 #USAGE flag "--harness-only" help="Refresh harness packages without rebuilding (Mac + Linux hosts from macOS)"
 set -euo pipefail
@@ -211,7 +212,11 @@ if [[ "${usage_switch_only:-false}" != true ]]; then
 fi
 verify_locked_tarballs
 
-python3 "$tool_root/.mise/scripts/deployment_state.py" plan "$repo" "$payload/mac-source"
+plan_args=()
+if [[ "${usage_replace:-false}" == true ]]; then
+  plan_args+=(--replace)
+fi
+python3 "$tool_root/.mise/scripts/deployment_state.py" plan "$repo" "$payload/mac-source" ${plan_args[@]+"${plan_args[@]}"}
 SYSTEM_CONFIG_SOURCE="$(<"$payload/mac-source")"
 export SYSTEM_CONFIG_SOURCE
 
@@ -224,7 +229,7 @@ if [[ "${usage_local_only:-false}" == true ]]; then
   commit_lock_if_only_change || exit 1
 else
   worker="$tool_root/.mise/scripts/update-system-omarchy"
-  python3 "$worker" prepare "$repo" "$payload" "$SYSTEM_CONFIG_SOURCE"
+  python3 "$worker" prepare "$repo" "$payload" "$SYSTEM_CONFIG_SOURCE" ${plan_args[@]+"${plan_args[@]}"}
   # The installed sudoers rule permits this exact command without a password.
   # A generic sudo -v would incorrectly demand unrelated authentication.
   sudo -n -l -- /run/current-system/sw/bin/darwin-rebuild switch --impure \
