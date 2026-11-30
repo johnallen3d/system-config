@@ -101,8 +101,9 @@ refresh_dependencies() {
   local profile_dir="$1"
   local label="$2"
   local root="$3"
+  local root_file="${4:-$log_dir/$label.roots}"
   [ -f "$root/package.json" ] || return 0
-  printf '%s\n' "$root" >> "$log_dir/$label.roots"
+  printf '%s\n' "$root" >> "$root_file"
   local dependency_list
   if ! dependency_list="$(python3 - "$root" <<'PY'
 import json
@@ -200,18 +201,47 @@ PY
     PI_CODING_AGENT_DIR="$profile_dir" "$pi_bin" list >/dev/null
   fi
 
-  for package_source in "${git_packages[@]}"; do
-    echo "[$label] Refreshing declared git package: $package_source"
-    # Native update installs a missing checkout and fetches only the selected
-    # ref otherwise. Never delete/reclone a package just to check for updates.
-    if PI_CODING_AGENT_DIR="$profile_dir" "$pi_bin" update "$package_source"; then
-      :
-    else
-      failures+=("$label:$package_source")
-    fi
-  done
+  local job_tmp="$tmp_dir/$label.jobs"
+  mkdir -p "$job_tmp"
+  local -a active_pids=()
+  trap 'for pid in ${active_pids[@]+"${active_pids[@]}"}; do [ -z "$pid" ] || kill "$pid" 2>/dev/null || true; done; exit 143' INT TERM
 
-  for package_source in "${npm_packages[@]}"; do
+  # Update independent git packages in parallel, buffering each job's output
+  # so per-profile logs remain intact for harness-report.py warning scanning.
+  if [ "${#git_packages[@]}" -gt 0 ]; then
+    local -a git_pids=()
+    local i package_source git_rc
+    for i in "${!git_packages[@]}"; do
+      package_source="${git_packages[$i]}"
+      (
+        echo "[$label] Refreshing declared git package: $package_source"
+        # Native update installs a missing checkout and fetches only the selected
+        # ref otherwise. Never delete/reclone a package just to check for updates.
+        PI_CODING_AGENT_DIR="$profile_dir" "$pi_bin" update "$package_source"
+      ) </dev/null >"$job_tmp/git-$i.log" 2>&1 &
+      git_pids+=("$!")
+    done
+    active_pids=("${git_pids[@]}")
+    for i in "${!git_packages[@]}"; do
+      package_source="${git_packages[$i]}"
+      if wait "${git_pids[$i]}"; then
+        git_rc=0
+      else
+        git_rc=$?
+      fi
+      active_pids[$i]=""
+      if [ -s "$job_tmp/git-$i.log" ]; then
+        cat "$job_tmp/git-$i.log"
+      fi
+      if [ "$git_rc" -ne 0 ]; then
+        failures+=("$label:$package_source")
+      fi
+    done
+    active_pids=()
+  fi
+
+  # Keep shared $profile_dir/npm updates serialized so manifests/lockfiles never race.
+  for package_source in ${npm_packages[@]+"${npm_packages[@]}"}; do
     echo "[$label] Updating declared package: $package_source"
     if PI_CODING_AGENT_DIR="$profile_dir" "$pi_bin" update "$package_source"; then
       :
@@ -223,18 +253,56 @@ PY
   # Do not refresh a partially reconciled tree. Registry packages share a
   # profile-local npm root (including retained, inactive packages); Git package
   # roots are limited to declarations, not arbitrary cached checkouts.
+  # Each root is a disjoint directory, so transitive dependency refreshes can
+  # run in parallel and assemble logs and .roots deterministically afterward.
   if [ "${#failures[@]}" -eq 0 ]; then
-    if ! refresh_dependencies "$profile_dir" "$label" "$profile_dir/npm"; then
-      failures+=("$label:npm-dependencies")
-    fi
-    for package_source in "${git_packages[@]}"; do
+    local -a dep_roots=("$profile_dir/npm")
+    local -a dep_labels=("$label:npm-dependencies")
+    local git_path root existing_root already_queued
+    for package_source in ${git_packages[@]+"${git_packages[@]}"}; do
       git_path="${package_source#git:}"
       git_path="${git_path%@*}"
       git_path="${git_path%.git}"
-      if ! refresh_dependencies "$profile_dir" "$label" "$profile_dir/git/$git_path"; then
-        failures+=("$label:$package_source:dependencies")
+      root="$profile_dir/git/$git_path"
+      already_queued=false
+      for existing_root in "${dep_roots[@]}"; do
+        if [ "$existing_root" = "$root" ]; then
+          already_queued=true
+          break
+        fi
+      done
+      if [ "$already_queued" = false ]; then
+        dep_roots+=("$root")
+        dep_labels+=("$label:$package_source:dependencies")
       fi
     done
+
+    local -a dep_pids=()
+    local i dep_rc
+    for i in "${!dep_roots[@]}"; do
+      refresh_dependencies "$profile_dir" "$label" "${dep_roots[$i]}" "$job_tmp/deps-$i.root" \
+        </dev/null >"$job_tmp/deps-$i.log" 2>&1 &
+      dep_pids+=("$!")
+    done
+    active_pids=("${dep_pids[@]}")
+    for i in "${!dep_roots[@]}"; do
+      if wait "${dep_pids[$i]}"; then
+        dep_rc=0
+      else
+        dep_rc=$?
+      fi
+      active_pids[$i]=""
+      if [ -s "$job_tmp/deps-$i.log" ]; then
+        cat "$job_tmp/deps-$i.log"
+      fi
+      if [ -s "$job_tmp/deps-$i.root" ]; then
+        cat "$job_tmp/deps-$i.root" >> "$log_dir/$label.roots"
+      fi
+      if [ "$dep_rc" -ne 0 ]; then
+        failures+=("${dep_labels[$i]}")
+      fi
+    done
+    active_pids=()
   fi
 
   if [ "${#failures[@]}" -gt 0 ]; then
@@ -248,7 +316,26 @@ PY
 echo "Note: pi command is nix-managed here; wrapper resolves latest pi runtime automatically."
 
 tmp_dir="$(mktemp -d)"
-trap 'rm -rf "$tmp_dir"' EXIT
+personal_pid=""
+work_pid=""
+notes_pid=""
+terminate_profiles() {
+  local pid
+  for pid in "$personal_pid" "$work_pid" "$notes_pid"; do
+    [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
+  done
+}
+cleanup() {
+  trap '' INT TERM
+  local pid
+  for pid in "$personal_pid" "$work_pid" "$notes_pid"; do
+    [ -z "$pid" ] || wait "$pid" 2>/dev/null || true
+  done
+  rm -rf "$tmp_dir"
+}
+trap cleanup EXIT
+trap 'terminate_profiles; exit 130' INT
+trap 'terminate_profiles; exit 143' TERM
 
 refresh_profile "$HOME/.config/pi" "personal" "$tmp_dir/personal.failures" > "$log_dir/personal.log" 2>&1 &
 personal_pid=$!
@@ -258,9 +345,12 @@ refresh_profile "$HOME/.config/pi-notes" "notes" "$tmp_dir/notes.failures" > "$l
 notes_pid=$!
 
 refresh_failed=0
-wait "$personal_pid" || { refresh_failed=1; touch "$log_dir/personal.failed"; }
-wait "$work_pid" || { refresh_failed=1; touch "$log_dir/work.failed"; }
-wait "$notes_pid" || { refresh_failed=1; touch "$log_dir/notes.failed"; }
+if ! wait "$personal_pid"; then refresh_failed=1; touch "$log_dir/personal.failed"; fi
+personal_pid=""
+if ! wait "$work_pid"; then refresh_failed=1; touch "$log_dir/work.failed"; fi
+work_pid=""
+if ! wait "$notes_pid"; then refresh_failed=1; touch "$log_dir/notes.failed"; fi
+notes_pid=""
 
 # pi install may register the notes git package in personal settings. Let the
 # managed wrapper remove that stale registration after all refreshes finish.

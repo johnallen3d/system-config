@@ -8,30 +8,80 @@ export HARNESS_REFRESH_LOG_DIR
 HARNESS_REFRESH_LOG_DIR="$(mktemp -d "$state_dir/$(date +%Y%m%d-%H%M%S).XXXXXX")" || exit 1
 printf 'Harness refresh logs: %s\n' "$HARNESS_REFRESH_LOG_DIR"
 
-# Refresh both harnesses even if one fails, so a partial failure is visible.
-status=0
-if ! "$(dirname "$0")/pi-refresh"; then
-  echo "Pi package refresh failed" >&2
-  status=1
-fi
+# Refresh both harnesses concurrently and wait for both, so a partial failure is visible.
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+tmp_dir="$(mktemp -d)" || exit 1
+pi_pid=""
+claude_pid=""
+terminate_children() {
+  [ -z "$pi_pid" ] || kill "$pi_pid" 2>/dev/null || true
+  [ -z "$claude_pid" ] || kill "$claude_pid" 2>/dev/null || true
+}
+cleanup() {
+  trap '' INT TERM
+  [ -z "$pi_pid" ] || wait "$pi_pid" 2>/dev/null || true
+  [ -z "$claude_pid" ] || wait "$claude_pid" 2>/dev/null || true
+  rm -rf "$tmp_dir"
+}
+trap cleanup EXIT
+trap 'terminate_children; exit 130' INT
+trap 'terminate_children; exit 143' TERM
 
-claude="$HOME/.local/bin/claude"
-if [ ! -x "$claude" ]; then
-  echo "Claude Code not found at $claude" >&2
-  status=1
-else
+"$script_dir/pi-refresh" </dev/null >"$tmp_dir/pi.stdout" 2>"$tmp_dir/pi.stderr" &
+pi_pid=$!
+
+(
+  claude="$HOME/.local/bin/claude"
+  if [ ! -x "$claude" ]; then
+    echo "Claude Code not found at $claude" >&2
+    exit 1
+  fi
   export CLAUDE_CONFIG_DIR="$HOME/.config/claude-gmatter"
   if "$claude" plugin marketplace update amfaro > "$HARNESS_REFRESH_LOG_DIR/claude-marketplace.log" 2>&1; then
     if ! "$claude" plugin update agent-kit@amfaro > "$HARNESS_REFRESH_LOG_DIR/claude-plugin.log" 2>&1; then
       echo "Claude Code agent-kit update failed; see $HARNESS_REFRESH_LOG_DIR/claude-plugin.log" >&2
-      status=1
-    else
-      echo "[Claude] Marketplace and agent-kit plugin refreshed."
+      exit 1
     fi
+    echo "[Claude] Marketplace and agent-kit plugin refreshed."
   else
     echo "Claude Code marketplace update failed; skipping plugin update; see $HARNESS_REFRESH_LOG_DIR/claude-marketplace.log" >&2
-    status=1
+    exit 1
   fi
+) </dev/null >"$tmp_dir/claude.stdout" 2>"$tmp_dir/claude.stderr" &
+claude_pid=$!
+
+status=0
+if wait "$pi_pid"; then
+  pi_rc=0
+else
+  pi_rc=$?
+fi
+pi_pid=""
+if [ -s "$tmp_dir/pi.stdout" ]; then
+  cat "$tmp_dir/pi.stdout"
+fi
+if [ -s "$tmp_dir/pi.stderr" ]; then
+  cat "$tmp_dir/pi.stderr" >&2
+fi
+if [ "$pi_rc" -ne 0 ]; then
+  echo "Pi package refresh failed" >&2
+  status=1
+fi
+
+if wait "$claude_pid"; then
+  claude_rc=0
+else
+  claude_rc=$?
+fi
+claude_pid=""
+if [ -s "$tmp_dir/claude.stdout" ]; then
+  cat "$tmp_dir/claude.stdout"
+fi
+if [ -s "$tmp_dir/claude.stderr" ]; then
+  cat "$tmp_dir/claude.stderr" >&2
+fi
+if [ "$claude_rc" -ne 0 ]; then
+  status=1
 fi
 
 if [ "$status" -eq 0 ]; then

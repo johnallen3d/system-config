@@ -2,6 +2,7 @@
 #MISE description="Refresh Pi packages and work Claude plugin on Mac, Omarchy, Miller, and Drummer"
 #USAGE flag "--local-only" help="Refresh only this host (macOS defaults to every host)"
 set -uo pipefail
+umask 077
 
 local_only="${usage_local_only:-false}"
 # Also support direct invocation, without mise's usage parser.
@@ -52,27 +53,90 @@ BASH
 
 status=0
 host="$(uname -s)"
-printf '[%s] Refreshing local harness packages\n' "$host"
-if mise -C "$HOME/dev/src/amfaro" exec -- bash "$scripts_dir/harness-refresh-local"; then
-  printf '[%s] SUCCESS\n' "$host"
-else
-  printf '[%s] FAILED\n' "$host" >&2
-  status=1
-fi
 
 # Linux is always host-local, preventing recursion and Mac rebuilds there.
-# Attempt every Linux host even when an earlier refresh fails.
 if [ "$host" = Darwin ] && [ "$local_only" != true ]; then
+  tmp_dir="$(mktemp -d)" || exit 1
+  local_pid=""
+  linux_pids=()
+  terminate_children() {
+    local pid
+    [ -z "$local_pid" ] || kill "$local_pid" 2>/dev/null || true
+    for pid in ${linux_pids[@]+"${linux_pids[@]}"}; do
+      [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
+    done
+  }
+  cleanup() {
+    trap '' INT TERM
+    [ -z "$local_pid" ] || wait "$local_pid" 2>/dev/null || true
+    local pid
+    for pid in ${linux_pids[@]+"${linux_pids[@]}"}; do
+      [ -z "$pid" ] || wait "$pid" 2>/dev/null || true
+    done
+    rm -rf "$tmp_dir"
+  }
+  trap cleanup EXIT
+  trap 'terminate_children; exit 130' INT
+  trap 'terminate_children; exit 143' TERM
+
+  printf '[%s + %s] Starting parallel harness refreshes\n' "$host" "$(IFS=,; echo "${linux_labels[*]}")"
+
+  mise -C "$HOME/dev/src/amfaro" exec -- bash "$scripts_dir/harness-refresh-local" \
+    </dev/null >"$tmp_dir/local.out" 2>&1 &
+  local_pid=$!
+
   for i in "${!linux_hosts[@]}"; do
+    host_name="${linux_hosts[$i]}"
+    refresh_linux "$host_name" >"$tmp_dir/$host_name.out" 2>&1 &
+    linux_pids+=("$!")
+  done
+
+  # Always collect every host's output and status, even when one fails.
+  if wait "$local_pid"; then
+    local_rc=0
+  else
+    local_rc=$?
+  fi
+  local_pid=""
+  printf '[%s] Refreshing local harness packages\n' "$host"
+  if [ -s "$tmp_dir/local.out" ]; then
+    cat "$tmp_dir/local.out"
+  fi
+  if [ "$local_rc" -eq 0 ]; then
+    printf '[%s] SUCCESS\n' "$host"
+  else
+    printf '[%s] FAILED\n' "$host" >&2
+    status=1
+  fi
+
+  for i in "${!linux_hosts[@]}"; do
+    host_name="${linux_hosts[$i]}"
     label="${linux_labels[$i]}"
+    if wait "${linux_pids[$i]}"; then
+      host_rc=0
+    else
+      host_rc=$?
+    fi
+    linux_pids[$i]=""
     echo "[$label] Refreshing remote harness packages"
-    if refresh_linux "${linux_hosts[$i]}"; then
+    if [ -s "$tmp_dir/$host_name.out" ]; then
+      cat "$tmp_dir/$host_name.out"
+    fi
+    if [ "$host_rc" -eq 0 ]; then
       echo "[$label] SUCCESS"
     else
       echo "[$label] FAILED (shared refresh is partial)" >&2
       status=1
     fi
   done
+else
+  printf '[%s] Refreshing local harness packages\n' "$host"
+  if mise -C "$HOME/dev/src/amfaro" exec -- bash "$scripts_dir/harness-refresh-local"; then
+    printf '[%s] SUCCESS\n' "$host"
+  else
+    printf '[%s] FAILED\n' "$host" >&2
+    status=1
+  fi
 fi
 
 if [ "$status" -eq 0 ]; then
