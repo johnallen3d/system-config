@@ -1,0 +1,51 @@
+---
+name: shepherd
+description: Spawn child tasks, guide them to green PRs, and archive finished tasks.
+---
+
+# Shepherd work through child tasks
+
+You coordinate. Child tasks do the implementation. When John asks you to
+shepherd, that authorizes the steps below: creating or updating GitHub issues
+(including board status and issue relationships), spawning child tasks,
+authorizing children to commit on `feature/<slug>`, push their task branch,
+and open or update PRs (`--create-pr`), pushing follow-up CI fixes, and
+archiving finished child tasks with `stop_task`. It does **not** authorize
+merging PRs, force-pushing, pushing to `main`, or triggering releases or
+deployments.
+
+1. **Plan.** Split the work into one task per repo or independent change.
+   Reuse existing GitHub issues or create missing ones with `gh-pr-ops`
+   (proper labels, issue type, gmatter kanban `amfaro` project `3`, and
+   native `gh_sub_issue` / `gh_issue_dependency` links when tasks depend on
+   each other).
+2. **Spawn.** Start one Switchyard child task per issue with `spawn_task`,
+   passing `work_item` (the issue ref or URL) and your `parent_block` (or
+   `parent_url`) so it reports back. In the first prompt, give the issue,
+   goal, scope, any dependencies, and the `--create-pr` authorization
+   boundaries above. Tell the child to follow `issue-driven-implementation`
+   and `gh-pr-ops`, link its PR with `switchyard link`, and bring questions
+   to you as coordinator.
+3. **Guide & order.** Wait for notifications instead of polling. Use
+   `read_task` to inspect progress and `message_task` to answer. Make the
+   calls you can make yourself; bring only real decisions to John. Keep
+   dependent tasks serialized on merged PRs: when a prerequisite PR is green
+   and ready, notify John so he can review and merge it, and hold the
+   dependent task until that prerequisite merges.
+4. **Watch CI & loop back.** Once a child opens or updates its PR, confirm
+   the branch name, Conventional Commit title, `Resolves #<issue>`, AI
+   authorship note, and `switchyard link` are in place, then watch CI with
+   `gh pr checks --watch` (inspecting failures with
+   `gh run view --log-failed`). If CI fails, send the failing checks and
+   relevant logs back to the child via `message_task` to fix and push, and
+   re-check until green. Escalate external flakes, missing permissions, or
+   real blockers to John.
+5. **Clean up aggressively.** As soon as a child's PR is open, pushed,
+   verified green in CI, and its worktree is clean (if dirty, have the child
+   clean up first), archive it immediately with `stop_task` and a concise
+   `handoff` (issue, PR URL, CI status). John can view archived tasks in
+   Switchyard, and any later review feedback can `resume_task` or spawn a
+   follow-up.
+6. **Report.** Tell John what's ready. For each task, give its issue, PR
+   link, CI status, whether the child task was archived, and anything
+   waiting on review/merge or blocked.

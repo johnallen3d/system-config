@@ -46,12 +46,20 @@
     ".config/claude-personal/skills/${name}/SKILL.md".source = source;
   })
   personalSkillSources;
+  # Work-only procedures for Switchyard/personal tooling that don't belong in amfaro/agent-kit.
+  workSkills = lib.concatMapAttrs (name: source: {
+    ".config/pi-work/skills/${name}/SKILL.md".source = source;
+    ".config/claude-gmatter/skills/${name}/SKILL.md".source = source;
+  }) {
+    shepherd = ./agent-skills/shepherd-work/SKILL.md;
+  };
 in {
   # Personal policy must not enter global discovery or either work profile.
   # Manage files, not whole skill directories or mutable plugin/package caches.
   home.file =
     lib.genAttrs targets (_: {source = skill;})
     // personalSkills
+    // workSkills
     # Both Pi profiles discover ~/.agents/skills without profile-local copies.
     // lib.mapAttrs' (name: source: lib.nameValuePair ".agents/skills/${name}/SKILL.md" {inherit source;}) sharedSkills
     // sharedSkillClaudeLinks;
