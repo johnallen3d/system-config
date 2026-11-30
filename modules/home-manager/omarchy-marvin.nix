@@ -50,6 +50,9 @@
     else
       echo "marvin-start: RUNTIME_DIRECTORY or STATE_DIRECTORY unset; starting without Home Assistant integration" >&2
     fi
+    if [ -n "''${CREDENTIALS_DIRECTORY:-}" ] && [ -r "$CREDENTIALS_DIRECTORY/voxl-password" ]; then
+      export MARVIN_VOXL_PASSWORD_FILE="$CREDENTIALS_DIRECTORY/voxl-password"
+    fi
     exec ${lib.getExe package}
   '';
   # Chat sidecar talks to the notes/marvin Rex tab via the rex CLI in the Home
@@ -67,15 +70,23 @@ in {
     marvin = {
       Unit = {
         Description = "Marvin food-logging PWA (loopback backend)";
+        # Soft ordering only: Marvin runs even if the shared browser stack is down.
+        Wants = ["voxl.service" "agent-browser.service"];
+        After = ["voxl.service" "agent-browser.service"];
         StartLimitIntervalSec = 0;
       };
       Service = {
         ExecStart = "${start}";
+        LoadCredentialEncrypted = "voxl-password:%h/.config/voxl/password.cred";
         Environment = [
           "MARVIN_BIND=127.0.0.1:${toString port}"
           "VAULT_DIR=${config.home.homeDirectory}/notes"
           "MARVIN_CHAT_URL=http://127.0.0.1:${toString chatPort}"
           "MARVIN_HA_URL=${haUrl}"
+          "MARVIN_VOXL_UPSTREAM=http://127.0.0.1:${toString config.omarchyVoxl.port}"
+          "MARVIN_VOXL_USER=${config.home.username}"
+          "MARVIN_VOXL_EXTERNAL_URL=https://${config.omarchyVoxl.host}:${toString config.omarchyVoxl.port}/"
+          "MARVIN_BROWSER_CDP_URL=http://127.0.0.1:${toString config.omarchyVoxl.cdpPort}"
         ];
         RuntimeDirectory = "marvin";
         RuntimeDirectoryMode = "0700";
