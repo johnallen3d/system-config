@@ -40,6 +40,7 @@
     ".config/claude-personal/skills/${name}/SKILL.md".source = source;
   }) {
     delegating-to-subagents = ./agent-skills/delegating-to-subagents/SKILL.md;
+    home-assistant = ./agent-skills/home-assistant/SKILL.md;
     implementation-attribution = ./agent-skills/implementation-attribution/SKILL.md;
     shepherd = ./agent-skills/shepherd/SKILL.md;
   };

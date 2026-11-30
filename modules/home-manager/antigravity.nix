@@ -77,6 +77,7 @@
   personalSkills = {
     authoring-commits.source = ./agent-skills/authoring-commits/SKILL.md;
     delegating-to-subagents.source = ./agent-skills/delegating-to-subagents/SKILL.md;
+    home-assistant.source = ./agent-skills/home-assistant/SKILL.md;
     implementation-attribution.source = ./agent-skills/implementation-attribution/SKILL.md;
     shepherd.source = ./agent-skills/shepherd/SKILL.md;
     wrap.text = prompt "wrap" "Use only when John invokes /wrap: commit, integrate, push, and clean up personal work.";
