@@ -85,11 +85,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796065232,
-        "narHash": "sha256-6pnJMsTggHff/nZqgvbg2FPiP743MWRWnp5yTEHvEM8=",
+        "lastModified": 1796066311,
+        "narHash": "sha256-eJpMNE/0ncEv/deNrr8wxhF4E/LZqHeDFDOkumUoR8c=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "b849e20d630f8c032fc80563f8ce5f040bfd7f51",
+        "rev": "84b10ba48b25ae0e8a87867684e5f025f550db58",
         "type": "github"
       },
       "original": {
@@ -126,11 +126,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796065270,
-        "narHash": "sha256-VDjpkInkWKcnqKL+9ggE4eA6GJCyo9pyOrbYhZx/WuA=",
+        "lastModified": 1796068573,
+        "narHash": "sha256-kH7ErwbGOvTPfKnnjquDRSZGcJJlCk3qs+L6oTcBOe0=",
         "ref": "main",
-        "rev": "0ee8853bf9b83cabd5bfb1a8e975a317d3abde5a",
-        "revCount": 80,
+        "rev": "ddd2104c366576825669d3a19e56de5550fae9e9",
+        "revCount": 81,
         "type": "git",
         "url": "https://github.com/johnallen3d/marvin.git"
       },
@@ -215,10 +215,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796057104,
-        "narHash": "sha256-+BtVErxqqEXnE5DMx+am+gJ+KMLBMX4e4PwUW0LkEdk=",
+        "lastModified": 1796061231,
+        "narHash": "sha256-9D4bs54Femlhf8/VjC0fm9ZNZljtSTiuoOOa/6vWGZQ=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/0.1.0-snapshot.2765.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/0.1.0-snapshot.2773.tar.gz"
       },
       "original": {
         "type": "tarball",
