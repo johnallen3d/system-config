@@ -1,6 +1,6 @@
 ---
 name: shepherd
-description: Spawn child tasks, guide them to merge, then deploy.
+description: Spawn child tasks, review and guide them to merge, then deploy.
 ---
 
 # Shepherd work through child tasks
@@ -21,12 +21,27 @@ shepherd, that authorizes the steps below, including telling children to
    can make yourself, and bring only real decisions to John. Keep dependent
    tasks in order: a child that needs another child's work waits until that
    work has merged.
-4. **Wrap.** When a child's work is done and verified, tell it to `/wrap`.
-5. **Confirm.** Make sure each child's commits are merged into `main` and
+4. **Review (KISS).** Before telling a child to `/wrap` (or reporting a PR
+   ready), review its actual diff against `main` (`git diff main` in its
+   worktree, or `gh pr diff` if it opened a PR) with a KISS focus:
+   - Is every change required by the card?
+   - Flag optional extras (unrequested behavior, plumbing, or notes),
+     oversized tests or fixtures, doc/comment churn, and line count
+     disproportionate to the size of the problem.
+   Prefer a fresh-context reviewer on a different model or harness than the
+   implementer (e.g. a fresh reviewer subagent on another model, or a
+   read-only Switchyard task on another harness, archived with `stop_task`
+   once it reports) so the review is not anchored on the implementer's
+   choices; otherwise inspect the diff yourself. Send concrete trims back to
+   the child via `message_task` and re-check the updated diff before
+   wrapping.
+5. **Wrap.** When a child's work is reviewed, done, and verified, tell it to
+   `/wrap`.
+6. **Confirm.** Make sure each child's commits are merged into `main` and
    pushed, and its card is closed. If anything is blocked, help the child
    unblock it.
-6. **Deploy.** When all the work is merged, deploy `system-config`: relock
+7. **Deploy.** When all the work is merged, deploy `system-config`: relock
    any changed inputs, then deploy to every host as its `AGENTS.md`
    describes.
-7. **Report.** Tell John it's complete. For each task, give its card, what
+8. **Report.** Tell John it's complete. For each task, give its card, what
    merged, and anything still open. Report deployment status for each host.
