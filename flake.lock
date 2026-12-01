@@ -3,11 +3,11 @@
     "cliproxyModels": {
       "flake": false,
       "locked": {
-        "lastModified": 1795581599,
-        "narHash": "sha256-dQ/Hu0ozN3IL34jUQ/jz6TVP1py8x375BROu/Kr6qxg=",
+        "lastModified": 1796130640,
+        "narHash": "sha256-pPswB5/bYpkenZktaTdxSdNC3amQWS3xjihWhrOOQcw=",
         "owner": "router-for-me",
         "repo": "models",
-        "rev": "d02fed8320cc167558f283104b8b87fcc88d97f5",
+        "rev": "e84685a294d842212398279952648f050da910be",
         "type": "github"
       },
       "original": {
@@ -19,7 +19,7 @@
     "cliproxyPanel": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-N/8JvK9Dw4ZqMqTUfjgAt0Rc1m/hDs71tlinK7zrA04=",
+        "narHash": "sha256-b8etrDfWvFSgkiGYh6/GoLdrw3rprNvKsCwzFROmkmo=",
         "type": "file",
         "url": "https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/latest/download/management.html"
       },
@@ -126,11 +126,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796083640,
-        "narHash": "sha256-VWBTpRLk9xEQH2qvS1+hIfL10r8yfg7QbAP93X2A7YU=",
+        "lastModified": 1796131678,
+        "narHash": "sha256-4Jod0Tkddy0aCCitEG/CJFEKv8X9mFt23LlBtohbI9s=",
         "ref": "main",
-        "rev": "8690064a4235572c249f5076382b6daed1785526",
-        "revCount": 90,
+        "rev": "bd20ceb8b3859b901316913ab037ef48f4c96a5b",
+        "revCount": 92,
         "type": "git",
         "url": "https://github.com/johnallen3d/marvin.git"
       },
@@ -147,11 +147,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795747999,
-        "narHash": "sha256-VTPsIOYem/zQCO1QF3cpa4pLg2EoexjX5R1u3fs3L4k=",
+        "lastModified": 1796097184,
+        "narHash": "sha256-ODt8fCTzG7Ijfja5S9j9Ea9Gle0XJrbeVRwuCG58ut8=",
         "owner": "LnL7",
         "repo": "nix-darwin",
-        "rev": "594c680c429be020d7130cc2b17d43c4760d17c7",
+        "rev": "1722c669c27ac41528d73e4933f4bbede026f34b",
         "type": "github"
       },
       "original": {
@@ -215,10 +215,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796078379,
-        "narHash": "sha256-FgA/0nheoDAIMjEFdnkYIG0Xw0PE4l2vptnA6cVYKOo=",
+        "lastModified": 1796137420,
+        "narHash": "sha256-nXeKov7HXG4sQHjd++lkOF+FL0NhwuGcx7R51pU1Ytc=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/0.1.0-snapshot.2808.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/0.1.0-snapshot.2814.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -246,11 +246,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796065115,
-        "narHash": "sha256-7eNLePBYn0k+bMOMKUXbqhIOII3D6vyOckkLppc4TzY=",
+        "lastModified": 1796083718,
+        "narHash": "sha256-6mOyAiIO0xAIsd6mMafVYTSAWS9esjIVYAtqVgMY80A=",
         "owner": "johnallen3d",
         "repo": "switchyard",
-        "rev": "2e4bdf7ef588c51a9e4d4c2a38d218814bd89be5",
+        "rev": "32442a5d05894f4ce3cffb4dbabce850a76de045",
         "type": "github"
       },
       "original": {
@@ -262,11 +262,11 @@
     "voxl": {
       "flake": false,
       "locked": {
-        "lastModified": 1795786385,
-        "narHash": "sha256-Xcr+UsP8yGsyfBTvUivIIay4BPgc2bDGsXc5dc9DNkU=",
+        "lastModified": 1796121289,
+        "narHash": "sha256-2K8rm5nfgK+EYvKvpSqq7POj5yg8FQFkj+qRuzTKsCg=",
         "owner": "tembo",
         "repo": "voxl",
-        "rev": "4f307cba485c31fdfde00a16a89678986bc5ed4d",
+        "rev": "7510655fe1416b69a736f15027a0fe34a04cfc73",
         "type": "github"
       },
       "original": {
