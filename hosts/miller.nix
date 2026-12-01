@@ -15,4 +15,7 @@
 
   # Headless browser desktop with the shared agent browser, beside WayVNC.
   omarchyVoxl.host = "miller.taila14c2.ts.net";
+
+  # Forward daily-note Agent Log entries to Omarchy (the vault owner).
+  agentLog.remoteHost = "johna@omarchy";
 }

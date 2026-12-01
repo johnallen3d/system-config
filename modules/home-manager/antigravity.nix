@@ -44,6 +44,7 @@
       fi
       export AGY_LLM_GATEWAY_URL=${lib.escapeShellArg cfg.gatewayUrl}
       export AGY_LLM_GATEWAY_API_KEY="$key"
+      export AGENT_LOG_HARNESS=agy
       exec ${lib.getExe unwrapped} "$@"
     '';
   };
@@ -108,7 +109,12 @@ in {
     home.packages = [agy];
     home.file =
       {
-        ".gemini/config/AGENTS.md".text = config.home.file.".config/pi/AGENTS.md".text;
+        ".gemini/config/AGENTS.md".text = ''
+          ${lib.removeSuffix "\n" config.home.file.".config/pi/AGENTS.md".text}
+
+          ## Agent Log
+
+          ${config.agentLog.instructionsText}'';
       }
       // lib.mapAttrs' (name: file: lib.nameValuePair "${skillsDir}/${name}/SKILL.md" file) personalSkills;
     # Clear any shared-skills mirror link whose name is now managed as a
@@ -176,8 +182,9 @@ in {
     '';
     # Default bare agy sessions to Gemini 4 Neon (High) only when no model is
     # saved yet or when migrating the old bare "Gemini 4 Neon" label (which
-    # bypassed /effort once suffixed variants were exposed). Later /model and
-    # /effort choices are preserved.
+    # bypassed /effort once suffixed variants were exposed). Also pre-allow
+    # `agent-log` so journal capture runs without prompting. Later /model,
+    # /effort, and permission choices are preserved.
     home.activation.antigravityDefaultModel = lib.hm.dag.entryAfter ["linkGeneration"] ''
       if [ -z "''${DRY_RUN:-}" ]; then
         ${pkgs.python3}/bin/python3 - "$HOME/.gemini/antigravity-cli/settings.json" <<'EOF'
@@ -189,8 +196,22 @@ in {
       except FileNotFoundError:
           text = ""
       data = json.loads(text) if text.strip() else {}
+      changed = False
       if data.get("model") in (None, "", "Gemini 4 Neon"):
           data["model"] = "Gemini 4 Neon (High)"
+          changed = True
+      perms = data.get("permissions")
+      if not isinstance(perms, dict):
+          perms = {}
+          data["permissions"] = perms
+      allow = perms.get("allow")
+      if not isinstance(allow, list):
+          allow = []
+          perms["allow"] = allow
+      if "command(agent-log)" not in allow:
+          allow.append("command(agent-log)")
+          changed = True
+      if changed:
           os.makedirs(os.path.dirname(path), exist_ok=True)
           tmp = path + ".tmp"
           fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)

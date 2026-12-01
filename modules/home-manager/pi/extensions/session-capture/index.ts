@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
@@ -100,10 +100,54 @@ export function formatClock(epochMs: number): string {
 
 // Tags identify the harness (and work profile) within one chronological list.
 export function logTags(harness = process.env["AGENT_LOG_HARNESS"]?.trim() || "pi"): string[] {
-  const work = harness === "claude"
-    ? process.env["CLAUDE_CONFIG_DIR"]?.endsWith("claude-gmatter")
-    : PROFILE === "work";
+  const workOverride = process.env["AGENT_LOG_WORK"]?.trim();
+  const work = workOverride
+    ? workOverride === "1" || workOverride.toLowerCase() === "true"
+    : harness === "claude"
+      ? process.env["CLAUDE_CONFIG_DIR"]?.endsWith("claude-gmatter")
+      : harness === "agy"
+        ? false
+        : PROFILE === "work";
   return work ? [harness, "work"] : [harness];
+}
+
+// Serialize concurrent daily-note read-modify-writes (e.g. parallel agents or
+// SSH-forwarded entries from Miller/Drummer) using a host-local lock dir outside
+// the synced Obsidian vault.
+export async function withDailyNoteLock<T>(fn: () => Promise<T>): Promise<T> {
+  const stateDir = join(homeDir(), ".local", "state", "pi-session-capture");
+  const lockDir = join(stateDir, "daily-note.lock");
+  await mkdir(stateDir, { recursive: true });
+
+  const deadline = Date.now() + 5_000;
+  let acquired = false;
+  while (Date.now() < deadline) {
+    try {
+      await mkdir(lockDir);
+      acquired = true;
+      break;
+    } catch (error: any) {
+      if (error?.code !== "EEXIST") throw error;
+      try {
+        const info = await stat(lockDir);
+        if (Date.now() - info.mtimeMs > 30_000) {
+          await rm(lockDir, { recursive: true, force: true });
+          continue;
+        }
+      } catch {
+        continue;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+
+  try {
+    return await fn();
+  } finally {
+    if (acquired) {
+      await rm(lockDir, { recursive: true, force: true }).catch(() => {});
+    }
+  }
 }
 
 export function buildBullet(entry: JournalEntry, tags: string[] = logTags()): string {
