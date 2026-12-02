@@ -126,11 +126,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796220648,
-        "narHash": "sha256-/+iNGB8bNiq352C05g3u68ZPuHdFU+ZGCLZDv8CwL3I=",
+        "lastModified": 1796240809,
+        "narHash": "sha256-EcQ5HuxvHIDPXb1dypVCZ53Qw+Y48lIumDRO1eM51vE=",
         "ref": "main",
-        "rev": "26156636007c59a251cd9e7ba0606d75099cb1d0",
-        "revCount": 97,
+        "rev": "5e297e4853aa426791b3f931be37d272ea760131",
+        "revCount": 98,
         "type": "git",
         "url": "https://github.com/johnallen3d/marvin.git"
       },
@@ -246,11 +246,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796223472,
-        "narHash": "sha256-amd0wipJDQDvLBrWgcM1PDertjANwIWzLF7/xoTtYa0=",
+        "lastModified": 1796234366,
+        "narHash": "sha256-ENSspWFktKTBdvw+hl284/8aDTRdYqjlxbRLX92H0uI=",
         "owner": "johnallen3d",
         "repo": "switchyard",
-        "rev": "e6c36278fe398f7c1375ec3aefad946f6a279dac",
+        "rev": "b5880007d81685921cdc7573080a10653df68d2b",
         "type": "github"
       },
       "original": {
