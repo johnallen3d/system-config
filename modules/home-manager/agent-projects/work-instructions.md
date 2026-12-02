@@ -44,9 +44,30 @@
   discard, reset, or clean up someone else's changes to make a worktree usable.
   If safe worktree setup is blocked, stop and report the blocker instead of
   falling back to the primary checkout.
-- Never commit, merge, push, or remove a worktree unless explicitly requested.
 - When you create or adopt a card, issue, or PR on a task branch, run
   `switchyard link REF` (`switchyard-links` skill).
+
+## Authorization
+
+- Never commit, merge, push, or remove a worktree without authorization.
+- An actual work `/wrap` invocation (including its expanded prompt) authorizes the
+  scoped commit, normal push to an existing PR branch, PR description updates,
+  local cleanup, and archiving finished clean Switchyard child tasks that its
+  command describes. Mentioning or quoting `/wrap`, reading its prompt file, or
+  plain "wrap up" does not. Work `/wrap` never authorizes merging into `main`,
+  pushing to `main`, force-pushing, deploying/releasing, touching Fizzy, creating
+  a GitHub issue or PR from scratch, or manually deleting the task worktree.
+- John asking to archive a session (this one, or a spawned/relayed child task) is
+  the authorization, with or without `/wrap`: archive immediately via
+  `switchyard stop_task` without asking again or leaving it to John. Never emit a
+  text-only reply saying you are archiving — text without a tool call ends the
+  turn and leaves the session unarchived. Pass `handoff` in `stop_task` (when
+  supported) or emit the handoff text and `stop_task` call in the same final turn.
+  **Never archive when `/wrap` hits a blocker (`WRAP BLOCKED`):** leave the
+  session open so John can resolve it. Outside a blocked `/wrap` (including a
+  standalone archive request or John saying to archive anyway after seeing a
+  blocker), pending work goes in the handoff; only `stop_task` refusing
+  uncommitted changes stops it.
 
 ## Slack posts
 

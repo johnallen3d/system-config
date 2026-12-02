@@ -83,6 +83,10 @@ in {
     ".config/claude-gmatter/commands/implement.md".source = ./claude-prompts/implement.md;
     ".config/claude-gmatter/commands/issue-plan.md".source = ./claude-prompts/issue-plan.md;
     ".config/claude-gmatter/commands/issue-review.md".source = ./claude-prompts/issue-review.md;
+    ".config/claude-gmatter/commands/wrap.md".text =
+      builtins.readFile ./claude-prompts/work-wrap.md
+      + "\n"
+      + builtins.readFile ./agent-projects/work-wrap.md;
     ".config/claude-gmatter/output-styles/ELI5.md".source = ./claude-output-styles/ELI5.md;
 
     # Shared subagent role definitions — canonical copy under claude-personal.
