@@ -38,4 +38,13 @@
     (import ../modules/home-manager/packages/vlt.nix {inherit pkgs;})
     pkgs.gogcli
   ];
+
+  agentProjects.hostInstructions = ''
+    ## Mac files (this host)
+
+    - Paths under `/Users/john.allen/...` live on John's Mac (`m4-mbp`, configured
+      in `~/.ssh/config`). Fetch them directly over SSH (e.g.
+      `ssh m4-mbp 'cat "<path>"' > /tmp/<file>`, or `rsync`) instead of refusing
+      access.
+  '';
 }

@@ -240,6 +240,7 @@ in {
         Environment = [
           "MARVIN_CHAT_BIND=127.0.0.1:${toString chatPort}"
           "MARVIN_URL=http://127.0.0.1:${toString port}"
+          "MARVIN_PUBLIC_URL=https://marvin.jallen7usa.com"
           "MARVIN_CHAT_STATE=${chatState}"
           "MARVIN_REX_SESSION=notes"
           "MARVIN_REX_TAB=marvin"
