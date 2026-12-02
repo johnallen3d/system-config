@@ -6,9 +6,9 @@
   This user-level policy overrides packaged skills' current-model or
   self-identity rules, commit-message-only co-authorship, and Claude Code's
   current-model attribution reminders.
-- Keep cheaper cleanup models (including personal `/wrap`). Validation, commit-message drafting, Git/tracker
+- Validation, commit-message drafting, Git/tracker
   operations, integration, and worktree cleanup alone do not earn co-authorship.
-  If the cleanup model also makes substantive changes, credit it alongside the
+  If a cleanup model also makes substantive changes, credit it alongside the
   implementers; never replace their credit. Preserve existing legitimate trailers
   and the user's Git author identity. Do not amend historical commits without
   separate authorization.
@@ -27,7 +27,7 @@
 - Before committing, including in personal `/wrap`, recover and verify the
   implementation attribution handoff against the scoped change and work-phase
   evidence, then retain those
-  contributor identities across the cleanup model switch. If the handoff is
+  contributor identities across any model switch. If the handoff is
   missing or incomplete, inspect the original task session/tool metadata and
   relevant delegated handoffs; do not scan unrelated profiles or choose the
   newest session by timestamp. In Pi, `runtime_model_info` exposes the current
