@@ -52,6 +52,7 @@
     ".config/claude-gmatter/skills/${name}/SKILL.md".source = source;
   }) {
     shepherd = ./agent-skills/shepherd-work/SKILL.md;
+    talking-to-debbie = ./agent-skills/talking-to-debbie/SKILL.md;
   };
 in {
   # Personal policy must not enter global discovery or either work profile.
