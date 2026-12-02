@@ -3,11 +3,11 @@
     "cliproxyModels": {
       "flake": false,
       "locked": {
-        "lastModified": 1796130640,
-        "narHash": "sha256-pPswB5/bYpkenZktaTdxSdNC3amQWS3xjihWhrOOQcw=",
+        "lastModified": 1796216125,
+        "narHash": "sha256-T23Yc7kOw5nyhxfZFeoxrmb82bFn+cdRmP6HSzohnlw=",
         "owner": "router-for-me",
         "repo": "models",
-        "rev": "e84685a294d842212398279952648f050da910be",
+        "rev": "f8956d44a5849d10a5fd09737fca7ff9db0421c2",
         "type": "github"
       },
       "original": {
@@ -85,11 +85,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796066311,
-        "narHash": "sha256-eJpMNE/0ncEv/deNrr8wxhF4E/LZqHeDFDOkumUoR8c=",
+        "lastModified": 1796219410,
+        "narHash": "sha256-LN8Kfj4pE3GEi+7C2T863/t/F+x/0eT5kwIbkTTwcHo=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "84b10ba48b25ae0e8a87867684e5f025f550db58",
+        "rev": "f50c9da029f0f2329fafc4425ee50d6c91d3165a",
         "type": "github"
       },
       "original": {
@@ -126,11 +126,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796166111,
-        "narHash": "sha256-dnrE8ApyPZ940u+NIzq/QMUaDNhFhsP3dh2/Ji5VSzg=",
+        "lastModified": 1796220648,
+        "narHash": "sha256-/+iNGB8bNiq352C05g3u68ZPuHdFU+ZGCLZDv8CwL3I=",
         "ref": "main",
-        "rev": "a94b16e02d0db25c2d715d755c83a2e2d6c2b68f",
-        "revCount": 96,
+        "rev": "26156636007c59a251cd9e7ba0606d75099cb1d0",
+        "revCount": 97,
         "type": "git",
         "url": "https://github.com/johnallen3d/marvin.git"
       },
@@ -178,11 +178,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1795911899,
-        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -262,11 +262,11 @@
     "voxl": {
       "flake": false,
       "locked": {
-        "lastModified": 1796121289,
-        "narHash": "sha256-2K8rm5nfgK+EYvKvpSqq7POj5yg8FQFkj+qRuzTKsCg=",
+        "lastModified": 1796212758,
+        "narHash": "sha256-G7NILkykICErYdG9/Wd1Pog3USSKZZMp2TQlcsjKmG4=",
         "owner": "tembo",
         "repo": "voxl",
-        "rev": "7510655fe1416b69a736f15027a0fe34a04cfc73",
+        "rev": "cafffbd912ccafda7e30ec36219761ce741b4c69",
         "type": "github"
       },
       "original": {
