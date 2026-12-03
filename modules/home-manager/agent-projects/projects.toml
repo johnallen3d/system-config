@@ -90,6 +90,13 @@ clone_url = ""
 hosts = ["m4-mbp"]
 
 [[personal]]
+# Personal Ardia browser plugins.
+path = "~/dev/src/playground/ardia-plugins"
+tracker = "fizzy:6284043/03hcoipkr920q03opns55ay9o"
+clone_url = ""
+hosts = ["m4-mbp"]
+
+[[personal]]
 # Obsidian vault: in-place sessions on Omarchy (no worktrees; kept out of desktop Inbox).
 path = "~/notes"
 worktree = false
