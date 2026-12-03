@@ -19,7 +19,7 @@
     "cliproxyPanel": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-wKml8eeR9S3YKIRUyxp/E9vFIzrq8HTrUZ00wkbf6Es=",
+        "narHash": "sha256-P6ZpgjHLdIY4d1sV//6QiWr1u2uEjEqCgWf/Phja0kI=",
         "type": "file",
         "url": "https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/latest/download/management.html"
       },
@@ -85,11 +85,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796271879,
-        "narHash": "sha256-6Z1TGu7XPMSZEXnRZM9VyoWw6y3qiJp6RNUXbZVXj48=",
+        "lastModified": 1796309565,
+        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "2804134ce5809d705ea299e4f98ad4552b065788",
+        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
         "type": "github"
       },
       "original": {
@@ -215,10 +215,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796307056,
-        "narHash": "sha256-t3UMLS8KUuXUk5qKVVgf+A6cyMniMCC3Or0rA4Tgojc=",
+        "lastModified": 1796313747,
+        "narHash": "sha256-8017JCxlSfg0rEFQidSnMofRUidAJZo9qe9y67imb5s=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.0-snapshot.2916.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.1.0-snapshot.2928.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -246,11 +246,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796309014,
-        "narHash": "sha256-C3hLColZsvPyXomBzJgVW0kY5TweqDy+z8gqbx9Z7Vs=",
+        "lastModified": 1796314294,
+        "narHash": "sha256-O7QInFQ5VySMXDq83R/90skCwJc9/KLigCyfY1r7oPM=",
         "owner": "johnallen3d",
         "repo": "switchyard",
-        "rev": "533c2d90bea8fa0f2c04b4822c84519470cbe9ce",
+        "rev": "148b2237ed3b077910baae3799666ec4e7515485",
         "type": "github"
       },
       "original": {
