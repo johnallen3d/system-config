@@ -189,16 +189,34 @@ in {
 
     agentProjects.hostInstructions = ''
 
-      ## Shared browser (this host)
+      ## Shared browser / voxl (this host)
 
-      - One persistent Chromium runs on the virtual display `${display}`, with
-        John's logins. For web work that needs a login or a human, attach with
-        Playwright `connect_over_cdp("${cdp}")` (JS `connectOverCDP`), use
-        `browser.contexts[0]`, open your own page, and close only your pages.
-        Never close that browser or launch another on its profile. Throwaway
-        headless runs (screenshots, tests) may launch their own browser.
-      - When a login, 2FA, or CAPTCHA blocks you, leave that page open and ask
-        John to finish it at ${url}, then wait for John to confirm.
+      - One persistent Chromium runs on virtual display `${display}` (viewed by
+        John via **voxl** at ${url}), holding his logins in
+        `~/.local/share/agent-browser/chromium`. For web work that needs a login
+        or a human, attach with Playwright `connect_over_cdp("${cdp}")` (JS
+        `connectOverCDP`), use `browser.contexts[0]`, open your own page, and
+        close only your pages. Never close that browser, launch another on its
+        profile, or create new persistent browser/`playwright-cli` profiles.
+        Throwaway unauthenticated headless runs (screenshots, tests) may launch
+        their own ephemeral browser.
+      - Before asking John to log in, check whether a same-profile peer host
+        already has an active session (open tab or auth cookies) for that domain
+        on its voxl Chromium (`127.0.0.1:${toString cfg.cdpPort}` via
+        `ssh johna@<peer>`). Work hosts are `miller` and `drummer` (never touch
+        `omarchy` from work profiles); personal is `omarchy` (never touch work
+        hosts from personal profiles). If a same-profile peer is already signed
+        in, reuse it via an SSH CDP forward
+        (`ssh -L <port>:127.0.0.1:${toString cfg.cdpPort} johna@<peer>`) or run
+        the browser check on that host over SSH instead of asking John to log in
+        again.
+      - When delegating browser/voxl work with Switchyard `spawn_task`, pass
+        `host` pinned to the host that already holds the login (or the current
+        host if it is already signed in) instead of letting the pool pick
+        another host.
+      - Only when no same-profile host has a valid session and a login, 2FA, or
+        CAPTCHA blocks you: leave that page open, ask John to finish it at
+        ${url} (naming the host explicitly), and wait for John to confirm.
       - Headed GUI apps for John go on `DISPLAY=${display}` with
         `WAYLAND_DISPLAY` unset, not on the Hyprland session.
     '';
