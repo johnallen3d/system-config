@@ -181,8 +181,36 @@
   '';
   # Chat sidecar talks to the notes/marvin Rex tab via the rex CLI in the Home
   # Manager profile; prepend the profile bin directory so rex is on PATH.
+  # Fetch Cloudflare Workers AI credentials for Clef-flash ingress from Doppler
+  # into the service's private tmpfs RuntimeDirectory so neither the credentials
+  # nor DOPPLER_* env vars enter child rex/claude/agy processes, while keeping
+  # an encrypted offline fallback in StateDirectory.
   chatStart = pkgs.writeShellScript "marvin-chat-start" ''
     export PATH="${config.home.profileDirectory}/bin''${PATH:+:$PATH}"
+    if [ -n "''${RUNTIME_DIRECTORY:-}" ] && [ -n "''${STATE_DIRECTORY:-}" ]; then
+      cf_account_file="$RUNTIME_DIRECTORY/cloudflare-account-id"
+      cf_token_file="$RUNTIME_DIRECTORY/cloudflare-api-token"
+      if ${lib.getExe pkgs.doppler} run --no-read-env --no-check-version \
+        --project notes --config prd \
+        --only-secrets CLOUDFLARE_ACCOUNT_ID,CLOUDFLARE_API_TOKEN \
+        --fallback="$STATE_DIRECTORY/doppler-fallback.json" -- \
+        ${pkgs.bash}/bin/bash -euo pipefail -c '
+          umask 077
+          [ -n "''${CLOUDFLARE_ACCOUNT_ID:-}" ]
+          [ -n "''${CLOUDFLARE_API_TOKEN:-}" ]
+          ${pkgs.coreutils}/bin/rm -f "$1" "$2"
+          printf "%s\n" "$CLOUDFLARE_ACCOUNT_ID" > "$1"
+          printf "%s\n" "$CLOUDFLARE_API_TOKEN" > "$2"
+        ' _ "$cf_account_file" "$cf_token_file"; then
+        export CLOUDFLARE_ACCOUNT_ID_FILE="$cf_account_file"
+        export CLOUDFLARE_API_TOKEN_FILE="$cf_token_file"
+      else
+        ${pkgs.coreutils}/bin/rm -f "$cf_account_file" "$cf_token_file"
+        echo "marvin-chat-start: failed to fetch Cloudflare Clef credentials from Doppler; starting without Clef ingress" >&2
+      fi
+    else
+      echo "marvin-chat-start: RUNTIME_DIRECTORY or STATE_DIRECTORY unset; starting without Clef ingress" >&2
+    fi
     exec ${lib.getExe packages.chat}
   '';
 in {
@@ -249,6 +277,10 @@ in {
           "SWITCHYARD_MCP_URL=http://127.0.0.1:7391/mcp"
           "MARVIN_VOXL_URL=https://${config.omarchyVoxl.host}:${toString config.omarchyVoxl.port}/"
         ];
+        RuntimeDirectory = "marvin-chat";
+        RuntimeDirectoryMode = "0700";
+        StateDirectory = "marvin-chat";
+        StateDirectoryMode = "0700";
         WorkingDirectory = chatState;
         Restart = "always";
         RestartSec = 5;
