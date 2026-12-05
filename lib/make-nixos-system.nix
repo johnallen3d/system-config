@@ -2,6 +2,7 @@
   home-manager,
   lop,
   nixpkgs,
+  snap,
   yem,
   user,
   full_name,
@@ -35,7 +36,7 @@ in
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.extraSpecialArgs = {
-            inherit lop yem user full_name;
+            inherit lop snap yem user full_name;
             op_path = "${pkgs._1password-cli}/bin/op";
           };
 

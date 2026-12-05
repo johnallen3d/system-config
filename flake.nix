@@ -23,6 +23,10 @@
       url = "github:johnallen3d/lop";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    snap = {
+      url = "github:johnallen3d/snap";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     yem = {
       # Upstream is private and still named cue; use Git's configured credentials.
       url = "git+https://github.com/johnallen3d/cue.git?ref=main";
@@ -66,6 +70,7 @@
     cliproxyModels,
     cliproxyPanel,
     rex,
+    snap,
     switchyard,
     voxl,
     ...
@@ -74,10 +79,10 @@
     full_name = "John Allen";
 
     makeDarwinSystem = import ./lib/make-darwin-system.nix {
-      inherit cliproxyModels cliproxyPanel credits home-manager lop nix-darwin nixpkgs switchyard yem user full_name;
+      inherit cliproxyModels cliproxyPanel credits home-manager lop nix-darwin nixpkgs snap switchyard yem user full_name;
     };
     makeHomeManagerSystem = import ./lib/make-home-manager-system.nix {
-      inherit cliproxyModels cliproxyPanel home-manager lop nixpkgs switchyard yem user full_name;
+      inherit cliproxyModels cliproxyPanel home-manager lop nixpkgs snap switchyard yem user full_name;
     };
   in {
     darwinConfigurations = {
@@ -102,7 +107,7 @@
             overlays = [(import ./lib/worktrunk-overlay.nix)];
           };
           extraSpecialArgs = {
-            inherit cliproxyModels cliproxyPanel credits full_name host lop marvin rex switchyard voxl;
+            inherit cliproxyModels cliproxyPanel credits full_name host lop marvin rex snap switchyard voxl;
           };
           modules = [./hosts/${host}.nix];
         };

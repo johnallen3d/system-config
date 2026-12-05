@@ -4,6 +4,7 @@
   home-manager,
   lop,
   nixpkgs,
+  snap,
   switchyard,
   yem,
   user,
@@ -23,7 +24,7 @@ in
     inherit pkgs;
 
     extraSpecialArgs = {
-      inherit cliproxyModels cliproxyPanel home lop switchyard yem user full_name;
+      inherit cliproxyModels cliproxyPanel home lop snap switchyard yem user full_name;
       op_path = "${pkgs._1password-cli}/bin/op";
     };
 

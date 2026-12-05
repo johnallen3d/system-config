@@ -6,6 +6,7 @@
   lop,
   nix-darwin,
   nixpkgs,
+  snap,
   switchyard,
   yem,
   user,
@@ -77,7 +78,7 @@ in
             useUserPackages = true;
             backupFileExtension = "hm-backup";
             extraSpecialArgs = {
-              inherit brew_bin cliproxyModels cliproxyPanel credits full_name home lop switchyard yem op_path;
+              inherit brew_bin cliproxyModels cliproxyPanel credits full_name home lop snap switchyard yem op_path;
             };
             users.${user}.imports = [
               ../modules/home-manager

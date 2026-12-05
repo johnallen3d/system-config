@@ -236,9 +236,30 @@
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs_2",
         "rex": "rex",
+        "snap": "snap",
         "switchyard": "switchyard",
         "voxl": "voxl",
         "yem": "yem"
+      }
+    },
+    "snap": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796489337,
+        "narHash": "sha256-f568QemyxCG06tmrp7wLsnVeooclUzU0G5BaTIsTl0o=",
+        "owner": "johnallen3d",
+        "repo": "snap",
+        "rev": "4e683dbd1e7a80e500c7038574a1465dcc250e35",
+        "type": "github"
+      },
+      "original": {
+        "owner": "johnallen3d",
+        "repo": "snap",
+        "type": "github"
       }
     },
     "switchyard": {

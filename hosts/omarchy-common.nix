@@ -5,6 +5,7 @@
   lop,
   pkgs,
   rex,
+  snap,
   ...
 }: let
   homeDir = config.home.homeDirectory;
@@ -89,6 +90,7 @@ in {
     packages = [
       (import ../modules/home-manager/packages/fizzy.nix {inherit pkgs;})
       lopPackage
+      snap.packages.${pkgs.stdenv.hostPlatform.system}.default
       pkgs.worktrunk
     ];
   };
