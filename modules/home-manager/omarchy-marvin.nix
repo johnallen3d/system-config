@@ -132,11 +132,12 @@
     remoteComputerHosts;
   # Vault tasks shell out to vlt from the Home Manager profile, which the user
   # manager's PATH lacks. Environment= can't extend PATH, so prepend here.
-  # Fetch the Home Assistant token from Doppler into the service's private
-  # tmpfs RuntimeDirectory so neither the token nor DOPPLER_* env vars enter
-  # marvin or its vault child processes, while keeping an encrypted offline
-  # fallback in StateDirectory (matching omarchy-credits.nix). Remote Voxl
-  # passwords follow the same tmpfs + encrypted StateDirectory fallback pattern.
+  # Fetch the Home Assistant token and Cloudflare Workers AI credentials from
+  # Doppler into the service's private tmpfs RuntimeDirectory so neither the
+  # secrets nor DOPPLER_* env vars enter marvin or its vault child processes,
+  # while keeping encrypted offline fallbacks in StateDirectory (matching
+  # omarchy-credits.nix). Remote Voxl passwords follow the same tmpfs +
+  # encrypted StateDirectory fallback pattern.
   start = pkgs.writeShellScript "marvin-start" ''
     export PATH="${config.home.profileDirectory}/bin''${PATH:+:$PATH}"
     if [ -n "''${RUNTIME_DIRECTORY:-}" ] && [ -n "''${STATE_DIRECTORY:-}" ]; then
@@ -156,6 +157,26 @@
         ${pkgs.coreutils}/bin/rm -f "$ha_token_file"
         echo "marvin-start: failed to fetch HOME_ASSISTANT_API_KEY from Doppler; starting without Home Assistant integration" >&2
       fi
+      cf_account_file="$RUNTIME_DIRECTORY/cloudflare-account-id"
+      cf_token_file="$RUNTIME_DIRECTORY/cloudflare-api-token"
+      if ${lib.getExe pkgs.doppler} run --no-read-env --no-check-version \
+        --project notes --config prd \
+        --only-secrets CLOUDFLARE_ACCOUNT_ID,CLOUDFLARE_API_TOKEN \
+        --fallback="$STATE_DIRECTORY/doppler-notes-fallback.json" -- \
+        ${pkgs.bash}/bin/bash -euo pipefail -c '
+          umask 077
+          [ -n "''${CLOUDFLARE_ACCOUNT_ID:-}" ]
+          [ -n "''${CLOUDFLARE_API_TOKEN:-}" ]
+          ${pkgs.coreutils}/bin/rm -f "$1" "$2"
+          printf "%s\n" "$CLOUDFLARE_ACCOUNT_ID" > "$1"
+          printf "%s\n" "$CLOUDFLARE_API_TOKEN" > "$2"
+        ' _ "$cf_account_file" "$cf_token_file"; then
+        export CLOUDFLARE_ACCOUNT_ID_FILE="$cf_account_file"
+        export CLOUDFLARE_API_TOKEN_FILE="$cf_token_file"
+      else
+        ${pkgs.coreutils}/bin/rm -f "$cf_account_file" "$cf_token_file"
+        echo "marvin-start: failed to fetch Cloudflare Clef credentials from Doppler; starting without Clef news filter" >&2
+      fi
       ${syncRemoteVoxlPasswords}
       hosts_file="$RUNTIME_DIRECTORY/computer-hosts.json"
       if (
@@ -172,7 +193,7 @@
         echo "marvin-start: failed to write $hosts_file; starting without remote computer hosts" >&2
       fi
     else
-      echo "marvin-start: RUNTIME_DIRECTORY or STATE_DIRECTORY unset; starting without Home Assistant or remote computer hosts" >&2
+      echo "marvin-start: RUNTIME_DIRECTORY or STATE_DIRECTORY unset; starting without Home Assistant, Cloudflare Clef, or remote computer hosts" >&2
     fi
     if [ -n "''${CREDENTIALS_DIRECTORY:-}" ] && [ -r "$CREDENTIALS_DIRECTORY/voxl-password" ]; then
       export MARVIN_VOXL_PASSWORD_FILE="$CREDENTIALS_DIRECTORY/voxl-password"
