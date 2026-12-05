@@ -97,6 +97,12 @@ clone_url = ""
 hosts = ["m4-mbp"]
 
 [[personal]]
+# Clef decision-model CLI (Rust). Cards live on the system-config board.
+path = "~/dev/src/playground/snap"
+tracker = "fizzy:6284043/03gv1w497my2qlkqbmngcmfsi"
+clone_url = "https://github.com/johnallen3d/snap.git"
+
+[[personal]]
 # Obsidian vault: in-place sessions on Omarchy (no worktrees; kept out of desktop Inbox).
 path = "~/notes"
 worktree = false
