@@ -249,11 +249,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796489337,
-        "narHash": "sha256-f568QemyxCG06tmrp7wLsnVeooclUzU0G5BaTIsTl0o=",
+        "lastModified": 1796512653,
+        "narHash": "sha256-zEX2dQOLNOEGFH/ZBiBITBZHLaAirhZA2bY8g3uRMwc=",
         "owner": "johnallen3d",
         "repo": "snap",
-        "rev": "4e683dbd1e7a80e500c7038574a1465dcc250e35",
+        "rev": "c593a01fa2a082f9d10f40eb4cf82a9ebb31f526",
         "type": "github"
       },
       "original": {
