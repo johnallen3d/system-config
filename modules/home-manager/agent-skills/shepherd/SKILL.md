@@ -20,7 +20,9 @@ shepherd, that authorizes the steps below, including telling children to
    see where a child stands. Answer with `message_task`. Make the calls you
    can make yourself, and bring only real decisions to John. Keep dependent
    tasks in order: a child that needs another child's work waits until that
-   work has merged.
+   work has merged. A "done" notice only means the child ended a turn, and it
+   may predate your last message; check `read_task` before acting on it.
+   Never end your turn "waiting" unless `list_tasks` shows the child open.
 4. **Review (KISS).** Before telling a child to `/wrap` (or reporting a PR
    ready), review its actual diff against `main` (`git diff main` in its
    worktree, or `gh pr diff` if it opened a PR) with a KISS focus:
@@ -36,10 +38,11 @@ shepherd, that authorizes the steps below, including telling children to
    the child via `message_task` and re-check the updated diff before
    wrapping.
 5. **Wrap.** When a child's work is reviewed, done, and verified, tell it to
-   `/wrap`.
+   `/wrap` in one message, and to report the result with `message_parent`
+   without archiving itself.
 6. **Confirm.** Make sure each child's commits are merged into `main` and
-   pushed, and its card is closed. If anything is blocked, help the child
-   unblock it.
+   pushed, and its card is closed, then archive it with `stop_task`. If
+   anything is blocked, help the child unblock it.
 7. **Deploy.** When all the work is merged, deploy `system-config`: relock
    any changed inputs, then deploy to every host as its `AGENTS.md`
    describes.
