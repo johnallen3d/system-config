@@ -36,13 +36,15 @@ pushing to `main`, or triggering releases or deployments.
    the branch name, Conventional Commit title, `Resolves #<issue>`, AI
    authorship note, and `switchyard link` are in place, then watch CI with
    `gh pr checks --watch` (inspecting failures with
-   `gh run view --log-failed`). If CI fails, send the failing checks and
+   `gh run view --log-failed`); `snap gh pr <ref>` adds a fast triage
+   signal, never merge authorization. If CI fails, send the failing checks and
    relevant logs back to the child via `message_task` to fix and push, and
    re-check until green. Escalate external flakes, missing permissions, or
    real blockers to John.
 5. **Review the diff (KISS).** Before archiving a child or reporting its PR
    ready (including prerequisite PRs), review the actual diff (`gh pr diff`),
-   not just PR metadata and CI, with a KISS focus:
+   not just PR metadata and CI (compress noisy comment threads with
+   `snap gh thread <ref> --pr`), with a KISS focus:
    - Is every change required by the issue?
    - Flag optional extras (unrequested behavior, plumbing, or PR-body notes),
      oversized tests or fixtures, doc/comment churn, and line count

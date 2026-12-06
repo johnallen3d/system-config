@@ -138,7 +138,7 @@ in {
         # Reuse system libraries and the Rust-compatible jemalloc setup hook.
         buildInputs = (old.buildInputs or []) ++ [aws-lc rust-jemalloc-sys];
       }))
-      snap.packages.${pkgs.stdenv.hostPlatform.system}.default
+      (import ./snap.nix {inherit lib pkgs snap;})
       socat
       sqlite
       # this is quite outdated and under active development

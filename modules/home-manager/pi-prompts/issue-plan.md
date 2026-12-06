@@ -10,7 +10,7 @@ Extra: ${@:2}
 No code.
 
 Flow:
-1. Read issue.
+1. Read issue. Long GitHub thread: `snap gh thread <ref>` / `snap gh issue <ref>` for a brief, not the full noise.
 2. `scout` local code.
 3. `researcher` only if external docs/API/lib matter.
 4. `planner` make explicit plan.

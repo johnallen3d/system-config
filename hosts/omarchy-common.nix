@@ -90,7 +90,7 @@ in {
     packages = [
       (import ../modules/home-manager/packages/fizzy.nix {inherit pkgs;})
       lopPackage
-      snap.packages.${pkgs.stdenv.hostPlatform.system}.default
+      (import ../modules/home-manager/packages/snap.nix {inherit lib pkgs snap;})
       pkgs.worktrunk
     ];
   };

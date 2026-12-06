@@ -10,7 +10,7 @@ Focus: ${@:2}
 Review only. No fixes unless I ask.
 
 Flow:
-1. Read issue.
+1. Read issue. Long GitHub thread: `snap gh thread <ref>` for a brief, not the full noise.
 2. Inspect current impl/diff.
 3. Run parallel fresh `reviewer` passes for:
    - correctness/regressions;

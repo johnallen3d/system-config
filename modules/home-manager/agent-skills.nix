@@ -10,6 +10,7 @@
   # Global skills: one copy both Pi profiles discover, linked into both Claude profiles.
   sharedSkills = {
     rex = rexSkill;
+    snap = ./agent-skills/snap/SKILL.md;
     switchyard-links = ./agent-skills/switchyard-links/SKILL.md;
   };
   sharedSkillClaudeLinks = lib.concatMapAttrs (name: _:

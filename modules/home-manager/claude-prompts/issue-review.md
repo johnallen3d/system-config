@@ -11,7 +11,7 @@ Review only. No fixes unless I explicitly ask.
 
 Flow:
 
-1. Read the issue.
+1. Read the issue. For long GitHub threads, use `snap gh thread <ref>` for a brief instead of pulling the noise into context.
 2. Inspect the current implementation / diff (`git diff`, `git log`, current branch state).
 3. Dispatch parallel fresh `reviewer` subagents — one per focus, in a single message (multiple `Agent` calls in parallel):
    - correctness / regressions;

@@ -11,7 +11,7 @@ No code. No edits.
 
 Flow:
 
-1. Read the issue (`gh` for GitHub, `fizzy card show <number>` for Fizzy, or the literal text if given inline).
+1. Read the issue (`gh` for GitHub, `fizzy card show <number>` for Fizzy, or the literal text if given inline). For long GitHub threads, `snap gh thread <ref>` / `snap gh issue <ref>` give a brief instead of the full noise.
 2. Dispatch a fresh `scout` subagent (via `Agent` tool, `subagent_type: scout`) to map relevant local code.
 3. If external docs / API / library behavior matters, dispatch a fresh `researcher` subagent in parallel.
 4. Dispatch a `planner` subagent with the scout + researcher output to produce an explicit plan.
