@@ -25,7 +25,10 @@ pushing to `main`, or triggering releases or deployments.
    goal, scope, any dependencies, and the `--create-pr` authorization
    boundaries above. Tell the child to follow `issue-driven-implementation`
    and `gh-pr-ops`, link its PR with `switchyard link`, and bring questions
-   to you as coordinator.
+   to you as coordinator. Require it to open PRs with `gh_pr_create` and
+   `agent_author: true`; if the App token cannot be minted, stop and report
+   to the coordinator — never fall back to raw `gh pr create` or John's
+   login.
 3. **Guide & order.** Wait for notifications instead of polling. Use
    `read_task` to inspect progress and `message_task` to answer. Make the
    calls you can make yourself; bring only real decisions to John. Keep
@@ -33,6 +36,7 @@ pushing to `main`, or triggering releases or deployments.
    reviewed, green, and ready, notify John so he can review and merge it,
    and hold the dependent task until that prerequisite merges.
 4. **Watch CI & loop back.** Once a child opens or updates its PR, confirm
+   the PR author is the agent App (`amfaro-coding-agent`), not John, and that
    the branch name, Conventional Commit title, `Resolves #<issue>`, AI
    authorship note, and `switchyard link` are in place, then watch CI with
    `gh pr checks --watch` (inspecting failures with
