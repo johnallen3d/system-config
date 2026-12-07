@@ -85,7 +85,6 @@
       "1password-cli"
       "aerospace"
       "arc"
-      "betterdisplay"
       "brave-browser"
       "carbon-copy-cloner"
       "claude"
