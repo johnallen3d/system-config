@@ -64,11 +64,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796489586,
-        "narHash": "sha256-zeBocV2fekkCq35EBmooi3lGtWpsN+pNRqN/PZarga4=",
+        "lastModified": 1796685730,
+        "narHash": "sha256-ZXnbGgw8e2tNAR60ewCN9KZ51gXqTLTF7a6yQUxoXLI=",
         "owner": "johnallen3d",
         "repo": "credits",
-        "rev": "45047bae734c465af881041a5e82d1e25cdf51f8",
+        "rev": "063c191f089a3e177a0e5607dadf04bae0e7c69e",
         "type": "github"
       },
       "original": {
