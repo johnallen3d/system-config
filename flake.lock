@@ -126,11 +126,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796662260,
-        "narHash": "sha256-7nFX6F9llyLEgVdbfHmpVz88/LpESPAQlWcd0b/E428=",
+        "lastModified": 1796662796,
+        "narHash": "sha256-kHqRY9ZQ6WMcAwk05OWDbzHvLB99q180I48MFvi+W9U=",
         "ref": "main",
-        "rev": "7f6dda479c4c53977283cd1ba281965121ea77f1",
-        "revCount": 129,
+        "rev": "e0e41186553e1169bde6c9fcde5d644743c99341",
+        "revCount": 130,
         "type": "git",
         "url": "https://github.com/johnallen3d/marvin.git"
       },
@@ -215,10 +215,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796578951,
-        "narHash": "sha256-ThDJM/2uAe6utb4ik9K8uJFqkhwX/tVCk1r+u4300Oo=",
+        "lastModified": 1796664506,
+        "narHash": "sha256-IjGCdrABl/8wEnGmaO1qi66u5zA3wWJ7lI8P6PVBvmo=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3043.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3045.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -267,11 +267,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796664597,
-        "narHash": "sha256-VnCrhKbVRAVdwewgOcCWif89ZJl2tT7muQ+09bvHrQo=",
+        "lastModified": 1796667860,
+        "narHash": "sha256-dHJHU4ZGzmp0njT85HQRq4CB9CBjK5WRjkjf6XyDmVU=",
         "owner": "johnallen3d",
         "repo": "switchyard",
-        "rev": "9785808852526637135e50bdc75df16419a6d55c",
+        "rev": "a6b87190f50bcc5605bcf9edc38573976e02321c",
         "type": "github"
       },
       "original": {
@@ -283,11 +283,11 @@
     "voxl": {
       "flake": false,
       "locked": {
-        "lastModified": 1796212758,
-        "narHash": "sha256-G7NILkykICErYdG9/Wd1Pog3USSKZZMp2TQlcsjKmG4=",
+        "lastModified": 1796666343,
+        "narHash": "sha256-BV+4BU8XMQupTN7AhCMY51UgUG7+3MqaADvuTM0dtOI=",
         "owner": "tembo",
         "repo": "voxl",
-        "rev": "cafffbd912ccafda7e30ec36219761ce741b4c69",
+        "rev": "be219466f74ef427b829ce4a922630b5b0ebb55c",
         "type": "github"
       },
       "original": {
