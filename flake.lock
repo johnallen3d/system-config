@@ -64,11 +64,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796689895,
-        "narHash": "sha256-7FEj2YL28HyyGTPqzOjl6rJBvsX2XF9HA1QApJYRWtI=",
+        "lastModified": 1796694362,
+        "narHash": "sha256-n0Kzz5wlK8JuenuIdtx70sj8VdbRzxuKmVrXPJqMcFI=",
         "owner": "johnallen3d",
         "repo": "credits",
-        "rev": "269a67637605cfcbd6810a867cf6b8e4cfc0f0b2",
+        "rev": "1e2e8d38ec64b134cfc5307459e2284e9010d2d3",
         "type": "github"
       },
       "original": {
@@ -85,11 +85,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796619730,
-        "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
+        "lastModified": 1796710576,
+        "narHash": "sha256-CtXp+8J+20o1ujJIWB8DDrRlKYeEKhdS8BHajrOI93E=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
+        "rev": "8eb1f6c4d3ab977a0d154dd4f057cdebefaacc1e",
         "type": "github"
       },
       "original": {
@@ -126,11 +126,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796712585,
-        "narHash": "sha256-vEk73MNuwFIz52Qgs49I78jH8IPwT3ix69MOpYhsitE=",
+        "lastModified": 1796751657,
+        "narHash": "sha256-hnOfTFMHo3qyl6BV/1StX8eQOSnu4UQmSj6JKzvC29w=",
         "ref": "main",
-        "rev": "20eeecfc417c29dfcd30d69d79e3917caace5ec6",
-        "revCount": 156,
+        "rev": "5f8822d734d74d7333dca7b4ac028b983fe80353",
+        "revCount": 165,
         "type": "git",
         "url": "https://github.com/johnallen3d/marvin.git"
       },
@@ -215,10 +215,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796664506,
-        "narHash": "sha256-IjGCdrABl/8wEnGmaO1qi66u5zA3wWJ7lI8P6PVBvmo=",
+        "lastModified": 1796755556,
+        "narHash": "sha256-0frLtp+g9tXsqAP2ws7pJGK4nqtxWsIQ36PsbEPOke8=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3045.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3099.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -267,11 +267,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796670671,
-        "narHash": "sha256-cuk+DJjgJTWog63TtZnxslf7JqgMdSaW6QAtD/Vnrio=",
+        "lastModified": 1796677382,
+        "narHash": "sha256-ZCyD5rpCRsr3uscO+SGdzczAF2zfTCHYN4Sq7egdefw=",
         "owner": "johnallen3d",
         "repo": "switchyard",
-        "rev": "ac1e7e54a19d0514bff24ee7c57e970297b52008",
+        "rev": "cbdb38d5b9a57d4f75a3834d14cb2d82a39974b8",
         "type": "github"
       },
       "original": {
@@ -283,11 +283,11 @@
     "voxl": {
       "flake": false,
       "locked": {
-        "lastModified": 1796666343,
-        "narHash": "sha256-BV+4BU8XMQupTN7AhCMY51UgUG7+3MqaADvuTM0dtOI=",
+        "lastModified": 1796725878,
+        "narHash": "sha256-8201DVkp7UcdtF0+0E+CGq0bXbHZyDTqAbvRuIfhhO0=",
         "owner": "tembo",
         "repo": "voxl",
-        "rev": "be219466f74ef427b829ce4a922630b5b0ebb55c",
+        "rev": "e0be2ea95d4f86b018537c06e48462c5e8f3a619",
         "type": "github"
       },
       "original": {
