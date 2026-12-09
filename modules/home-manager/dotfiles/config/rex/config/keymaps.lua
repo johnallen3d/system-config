@@ -16,8 +16,8 @@ rex.bind("cmd+t", "client.tab.new")
 rex.bind("ctrl+tab", "client.tab.next")
 rex.bind("ctrl+shift+tab", "client.tab.previous")
 rex.bind("cmd+w", "pane.close")
-rex.bind("cmd+d", "pane.split.right")
-rex.bind("cmd+shift+d", "pane.split.down")
+rex.bind("cmd+d", "switchyard_split", { direction = "right" })
+rex.bind("cmd+shift+d", "switchyard_split", { direction = "down" })
 -- Pass cmd+enter to terminals (default: pane.split.auto).
 rex.unbind("cmd+enter")
 
