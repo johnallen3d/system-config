@@ -8,11 +8,13 @@ commit, guarded rebase, fast-forward integration, safe cleanup, and closing
 every Fizzy card linked to or covered by the task. Reading or mentioning it does not.
 It also authorizes a plain `git push` of integrated local `main` (step 4),
 unless invoked as `/wrap no-push` or John said not to push this session.
-It does not authorize fetch, force push, pushing other refs, input updates,
-amend/squash/reset/stash,
+It does not authorize fetch, force push, pushing other refs, unrequested input
+updates, amend/squash/reset/stash,
 force deletion, killing processes, or bypassing hooks/signing. Deployment is
-authorized only where the repository's `AGENTS.md` says `/wrap` deploys; then
-it follows that repository's deployment rules.
+authorized only where the repository's `AGENTS.md` says `/wrap` deploys; there,
+`/wrap` authorizes the deploy, install, upload, or downstream flake-input
+relock/deploy steps and order that `AGENTS.md` specifies (including pushing
+`main` before deploying when deployment depends on pushed `main`).
 
 1. **Validate and commit.** Inspect status and canonical worktree metadata;
    identify this task's repository, branch, worktree, and session start directory.
@@ -52,7 +54,8 @@ it follows that repository's deployment rules.
    `switchyard stop_task` for this task without asking again or handing it back
    to John (no "archive it from the picker"). Close linked cards first (step 4);
    archiving never substitutes for closing. Non-blockers — pending lock updates,
-   unapproved follow-ups, or a failed/opted-out push — go in the handoff and do
+   unapproved follow-ups, or a failed/opted-out push that does not block
+   required deployment — go in the handoff and do
    not withhold the archive. **If any required step hits a blocker (`WRAP
    BLOCKED` — e.g. merge/rebase conflict, dirty primary, failed required check,
    or failed/unreachable deploy host), DO NOT archive even if John asked to
@@ -68,30 +71,42 @@ it follows that repository's deployment rules.
    `stop_task` tool call in the **same** assistant turn — never "write handoff
    first, then archive".
 4. **Hand off.** Report final status, commit, integration/cleanup, push, and
-   deployment separately. **Push.** Unless opted out, after integration (and
-   deployment, where it applies) run `git -C "$repo_root" push` for local `main`
-   to its configured upstream: no `--force`, no fetch, no other refs. Skip it
-   when `main` has no upstream or nothing new to push. A rejected or failed push
-   is reported as pending (`ready to push when you are`), not a wrap blocker;
-   never fetch, pull, or rebase to make it succeed. Work-in-place pushes the
-   committed branch the same way only if it is `main`. **Deploy, where the repository requires it.** If `AGENTS.md` says
-   `/wrap` deploys and the commit changes shared config, run that deployment after
-   integration and before cleanup, following the repository's deployment rules.
-   **Close every card.** A wrap ends with every card linked to or covered by the
-   task closed (`fizzy card close NUMBER`), with a comment naming the commit, or
-   the outcome when there is no commit. Leaving a card open is a failure John has
-   to clean up later, not a cautious default. Tasks without a commit (operational,
-   user-action, investigation) close too once the outcome holds. Before treating
-   any card as incomplete, re-check its live state now (rerun the status command,
-   query the host); observations from earlier in the session are stale. Scope John
-   narrows during the task or the wrap ("not doing X for now") counts as done for
-   the dropped part; say so in the closing comment. The only reason to keep a card
-   open is a freshly re-verified blocker: a failed or unreachable deploy host, or
-   a required check that ran and failed. Then report WRAP BLOCKED, name the host
-   or check, and do not archive — leave the session open so John can resolve it. Never finish with untracked work. Push does not
-   block Git integration or cleanup, but required acceptance checks still apply.
-   Link follow-ups and name pending hosts/actions. Work-in-place skips integration
-   and cleanup. Any failure stops subsequent integration/deletion steps.
+   deployment separately. **Push.** Unless opted out (`/wrap no-push` or John
+   said not to push this session), run `git -C "$repo_root" push` for local
+   `main` to its configured upstream: no `--force`, no fetch, no other refs.
+   Follow `AGENTS.md`'s order: after local-main deployment where it applies, or
+   before deployment when required deployment depends on pushed `main`. Skip it
+   when `main` has no upstream or nothing new to push. Never fetch, pull, or
+   rebase to make it succeed. Normally a rejected or failed push is reported as
+   pending (`ready to push when you are`), not a wrap blocker; however, if
+   required deployment depends on pushed `main` and the push fails, report
+   `WRAP BLOCKED`, keep cards open, and do not archive. Work-in-place pushes
+   the committed branch the same way only if it is `main`. **Deploy, where the
+   repository requires it.** If `AGENTS.md` says `/wrap` deploys and the commit
+   changes any deployed, installed, or uploaded target named in `AGENTS.md`, run
+   that deployment following the repository's deployment rules and order, before
+   closing cards or archiving. Local-main deploys (like `system-config`) run
+   after integration and before cleanup and push; push-dependent deploys (like
+   flake-input relocks, remote builds/installs, or uploads from pushed `main`)
+   push `main` first and then deploy. Under `/wrap no-push`, skip push-dependent
+   deployment and report it as skipped/pending. **Close every card.** A wrap
+   ends with every card linked to or covered by the task closed (`fizzy card
+   close NUMBER`), with a comment naming the commit, or the outcome when there
+   is no commit. Leaving a card open is a failure John has to clean up later,
+   not a cautious default. Tasks without a commit (operational, user-action,
+   investigation) close too once the outcome holds. Before treating any card as
+   incomplete, re-check its live state now (rerun the status command, query the
+   host); observations from earlier in the session are stale. Scope John narrows
+   during the task or the wrap ("not doing X for now") counts as done for the
+   dropped part; say so in the closing comment. The only reason to keep a card
+   open is a freshly re-verified blocker: a failed or unreachable deploy target,
+   a failed push blocking required deployment, or a required check that ran and
+   failed. Then report WRAP BLOCKED, name the host, target, or check, and do not
+   archive — leave the session open so John can resolve it. Never finish with
+   untracked work. Push does not block Git integration or cleanup, but required
+   acceptance checks still apply. Link follow-ups and name pending
+   hosts/actions. Work-in-place skips integration and cleanup. Any failure stops
+   subsequent integration/deletion steps.
 
    **Testing gaps are John's call, not a blocker.** A deployment that succeeded
    on every host, with the installed artifact or config confirmed, counts as
@@ -139,5 +154,6 @@ state these fields, using concrete paths, hosts, and actions where relevant:
 Then briefly list what did succeed, the commit if any, retained branch/worktree,
 per-host deployment status when applicable, and the card left open. Never lead
 with "done", "fixed", "completed", or "ready to push" while a required step is
-blocked. Optional follow-up work and a failed or opted-out push are not wrap blockers.
+blocked. Optional follow-up work, an opted-out push, and a failed push that does
+not block required deployment are not wrap blockers.
 This reporting requirement changes no authorization or safety gates above.

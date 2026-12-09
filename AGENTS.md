@@ -45,7 +45,7 @@ Nix flake for macOS (nix-darwin), NixOS, and Home Manager.
 
 ## Deployment
 
-- An actual `/wrap` in this repo deploys its committed shared-config changes: after integration into local `main` and before cleanup, it runs the deployment and verification below on every host. It closes the card only when every host succeeds; a failed or unreachable host keeps the card open, and the handoff names it. `/wrap` then pushes local `main` unless invoked as `/wrap no-push`.
+- An actual `/wrap` in this repo deploys its committed shared-config changes: after integration into local `main` and before cleanup, it runs the deployment and verification below on every host. It closes the card only when every host succeeds; a failed or unreachable host keeps the card open, and the handoff names it. `/wrap` then pushes local `main` unless invoked as `/wrap no-push`. A task spawned by another repo's active `/wrap` (e.g. to relock a flake input and deploy its target hosts) inherits that `/wrap` authorization to commit, integrate, deploy, push `main`, close its relock card once deployment succeeds, and archive itself when requested.
 - Changes to config shared by Mac, Omarchy, Miller, and Drummer (agents, project context, user automation) must be applied and verified on **every** host unless John requests fewer. A Mac rebuild is not a Linux deployment.
 - Deploy shared changes with `mise exec -- system-config-deploy "$task_path" --switch-only` (works for older task worktrees too) or `mise update-system --switch-only` from the Mac task worktree. Use `mise run nix-rebuild --switch-only` only for explicitly Mac-only changes; `docs/omarchy-agents.md` has the manual Linux-only/recovery procedure.
 - Before activation, check each host: `mise exec -- python3 ~/.local/share/system-config-deploy/.mise/scripts/deployment_state.py status "$task_path"`. Only the kernel lock means busy; wait or retry, never bypass it. Manual Home Manager activation must use the same coordinator.
@@ -69,7 +69,7 @@ Use Fizzy only (board from `.fizzy.yaml`; use the CLI's `--jq`). Card commands t
 2. Claim it with `fizzy card self-assign <number>` when appropriate. File discoveries with `fizzy card create --board <board-id> --title "..." --description "..."` and link them from the originating card.
 3. Add progress and completion comments.
 
-**Closing a card requires John's explicit request or an actual `/wrap` invocation** (its expanded prompt counts; mentioning, quoting, or reading the prompt file doesn't). Outside an active `/wrap`, task completion, deployment, commits, "done", or "wrap up" never authorize closure; inside one, any go-ahead from John does. On `/wrap`, close completed in-scope cards after checking completion and deployment — never blocked or partially deployed work.
+**Closing a card requires John's explicit request or an actual `/wrap` invocation** (its expanded prompt and a delegated relock/deploy task spawned by another repo's active `/wrap` count; mentioning, quoting, or reading the prompt file doesn't). Outside an active `/wrap`, task completion, deployment, commits, "done", or "wrap up" never authorize closure; inside one, any go-ahead from John does. On `/wrap`, close completed in-scope cards after checking completion and deployment — never blocked or partially deployed work.
 
 ## Session completion
 
