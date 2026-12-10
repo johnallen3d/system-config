@@ -32,7 +32,7 @@ hosts = ["config"]
 path = "~/dev/src/playground/marvin"
 tracker = "fizzy:6284043/03hairucnu02oe9eka6s6qccl"
 clone_url = "https://github.com/johnallen3d/marvin.git"
-hosts = ["config"]
+hosts = ["m4-mbp"]
 
 [[personal]]
 path = "~/dev/src/playground/switchyard"
