@@ -14,8 +14,11 @@ shepherd, that authorizes the steps below, including telling children to
 2. **Spawn.** Start one Switchyard child task per card with `spawn_task`,
    passing your `parent_block` (or `parent_url`) so it reports back. In the
    first prompt, give the card, the goal, the scope, and anything it depends
-   on. Say that you are the coordinator and that it should bring questions to
-   you.
+   on. Say that you are the coordinator, that it should bring questions to you,
+   and that when finished it should put its summary in its final reply and end
+   its turn rather than calling `message_parent` (Switchyard's settle notice
+   wakes you once; reserve `message_parent` for mid-turn updates while
+   continuing to work).
 3. **Guide.** Wait for notifications instead of polling. Use `read_task` to
    see where a child stands. Answer with `message_task`. Make the calls you
    can make yourself, and bring only real decisions to John. Keep dependent
@@ -38,8 +41,8 @@ shepherd, that authorizes the steps below, including telling children to
    the child via `message_task` and re-check the updated diff before
    wrapping.
 5. **Wrap.** When a child's work is reviewed, done, and verified, tell it to
-   `/wrap` in one message, and to report the result with `message_parent`
-   without archiving itself.
+   `/wrap` in one message without archiving itself, and to report the result in
+   its final reply (not via `message_parent`).
 6. **Confirm.** Make sure each child's commits are merged into `main` and
    pushed, and its card is closed, then archive it with `stop_task`. If
    anything is blocked, help the child unblock it.
