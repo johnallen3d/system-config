@@ -1,4 +1,4 @@
-#!/usr/bin/env -S cargo +nightly --quiet -Zscript
+#!/usr/bin/env -S CARGO_BUILD_BUILD_DIR={cargo-cache-home}/build/scripts/conventional cargo +nightly --quiet -Zscript
 ---cargo
 [dependencies]
 comfy-table = "7.1.0"

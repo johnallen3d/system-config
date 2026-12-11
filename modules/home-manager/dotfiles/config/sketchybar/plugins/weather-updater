@@ -1,4 +1,4 @@
-#!/usr/bin/env -S /Users/john.allen/.cargo/bin/cargo +nightly --quiet -Zscript
+#!/usr/bin/env -S CARGO_BUILD_BUILD_DIR={cargo-cache-home}/build/scripts/weather-updater /Users/john.allen/.cargo/bin/cargo +nightly --quiet -Zscript
 ---cargo
 [dependencies]
 conditions = "0.3.0"

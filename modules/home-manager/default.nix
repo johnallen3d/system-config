@@ -87,6 +87,7 @@ in {
     ./packages
     ./agent-projects.nix
     ./antigravity.nix
+    ./cargo-build-cleanup.nix
     ./claude-prompts.nix
     ./doppler.nix
     ./executor.nix
