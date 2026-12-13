@@ -144,9 +144,9 @@ Both personal `/wrap` prompts compose the single Nix-owned workflow at
 validates and commits scoped changes, fast-forwards clean local `main`, verifies
 the real primary-root session cwd, then synchronously removes only the clean,
 integrated task worktree and branch with Worktrunk. [#779](https://app.fizzy.do/6284043/cards/779)
-permits a guarded rebase of this task's own clearly unpublished local commits
-onto existing local `main` when needed, preserving attribution and signing/hooks.
-Uncertain ownership/publication, conflicts, signing/hook failures, unrelated
+permits rebasing the task branch onto existing local `main` when needed; the
+agent resolves conflicts itself, preserving attribution and signing/hooks.
+Signing/hook failures, unrelated
 changes, unknown ignored files, failed validation/deployment, or an unverifiable
 cwd block subsequent integration/cleanup. After rewriting, rerun relevant gates
 and recheck source/deployment compatibility; unchanged deployed content does not

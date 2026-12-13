@@ -27,10 +27,10 @@ relock/deploy steps and order that `AGENTS.md` specifies (including pushing
    commit. Commit scoped changes only; no empty commits.
 2. **Integrate.** Require clean primary already on local `main`, clean task
    checkout on its recorded branch in the same repository, and no Git operation
-   in progress. Skip already-contained tasks. If diverged, rebase only verified
-   task-owned unpublished local commits onto local `main`; uncertainty, shared
-   history, merges, or conflicts stop. Preserve attribution/signatures; no
-   automatic conflict handling or unrelated ref updates. Rerun relevant gates.
+   in progress. Skip already-contained tasks. If diverged, rebase the task
+   branch onto local `main` and resolve any conflicts yourself, keeping both
+   sides' intent; don't ask John first. Preserve attribution/signatures; no
+   unrelated ref updates. Rerun relevant gates and note resolutions in the handoff.
    Recheck identity, cleanliness, operation state, and unchanged validated tips;
    integrate with `git merge --ff-only --no-overwrite-ignore`.
 3. **Clean up.** First return to the primary checkout. In Claude, run a standalone
@@ -57,7 +57,7 @@ relock/deploy steps and order that `AGENTS.md` specifies (including pushing
    unapproved follow-ups, or a failed/opted-out push that does not block
    required deployment — go in the handoff and do
    not withhold the archive. **If any required step hits a blocker (`WRAP
-   BLOCKED` — e.g. merge/rebase conflict, dirty primary, failed required check,
+   BLOCKED` — e.g. dirty primary, failed required check,
    or failed/unreachable deploy host), DO NOT archive even if John asked to
    wrap and archive:** leave the session open so John can act on the blocker,
    and archive only if John explicitly asks to archive anyway afterwards. The
