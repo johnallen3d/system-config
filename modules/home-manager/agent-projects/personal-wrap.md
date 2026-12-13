@@ -122,10 +122,20 @@ relock/deploy steps and order that `AGENTS.md` specifies (including pushing
    the pending question and authorizes finishing within this lifecycle's limits.
    Don't ask for specific wording.
 
+### Fix failures yourself
+
+When a required step fails (check, deploy, install, upload, signing,
+provisioning, conflict), don't report it and stop: diagnose and fix it yourself
+with the tools and credentials you already have, commit fixes to this task, and
+rerun the step. Block only on what you truly can't do: an interactive login or
+device action that only John can perform, a real product decision, or an action
+this lifecycle forbids.
+
 ### Blocked outcome — make it impossible to mistake for success
 
-If a required lifecycle step fails, cannot safely proceed, or leaves required
-acceptance/deployment incomplete, announce it immediately. Start the final reply
+If a required lifecycle step still fails after you've tried to fix it, cannot
+safely proceed, or leaves required acceptance/deployment incomplete, announce
+it immediately. Start the final reply
 with this plain-text box in a fenced code block, before any success summary:
 
 ```text
