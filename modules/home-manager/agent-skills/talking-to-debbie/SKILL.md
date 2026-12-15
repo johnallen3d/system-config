@@ -22,7 +22,10 @@ fails she may assume she caused it.
 - Plain prose (no headers, bold, or bullet walls); use a 1-2 item numbered
   list only for a short "going forward" note.
 - Backticks only for an exact value or label she must enter or click.
-  Plain `#1234` for issues and PRs.
+- On Slack, every issue, PR, run, or page you mention is a real Markdown
+  link with the full URL, e.g. `[#1234](https://github.com/org/repo/issues/1234)`
+  or `[the PR](https://github.com/org/repo/pull/1234)`. Never a bare `#1234`
+  (Slack doesn't link it). In GitHub comments, plain `#1234` is fine.
 
 ## Words
 
