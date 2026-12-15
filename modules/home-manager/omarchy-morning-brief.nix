@@ -1,6 +1,10 @@
 # The 05:00 morning brief: the notes vault's own task, run as John. It uses
 # John's gog tokens and his Doppler login (notes/prd for the gog keyring
-# password, notes/pocket for the Telegram bot).
+# password and the Telegram bot).
+#
+# A failed run opens (or comments on) a Fizzy card on the notes board. That
+# path uses the fizzy CLI's own login, so it still works when Doppler or
+# Telegram is what broke.
 {
   config,
   lib,
@@ -16,9 +20,37 @@
     pkgs.gogcli
     pkgs.python3
   ];
+  notesBoard = "03gv1ih44gfg36qy3gu99m8n9";
+  reportFailure = pkgs.writeShellApplication {
+    name = "morning-brief-failed";
+    runtimeInputs = [
+      (import ./packages/fizzy.nix {inherit pkgs;})
+      pkgs.coreutils
+      pkgs.jq
+    ];
+    text = ''
+      title="Morning brief failed"
+      # Omarchy is Arch: read the journal with the host's own journalctl.
+      log=$(/usr/bin/journalctl --user -u morning-brief.service -n 25 --no-pager -o short-iso 2>&1 || true)
+      body=$(printf 'The morning-brief.service run at %s failed on %s.\n\n~~~\n%s\n~~~\n' \
+        "$(date '+%Y-%m-%d %H:%M %Z')" "$(cat /proc/sys/kernel/hostname)" "$log")
+
+      existing=$(fizzy card list --board ${notesBoard} --search "$title" --quiet \
+        | jq -r --arg t "$title" '[.[] | select(.title == $t and (.closed | not))][0].number // empty')
+      if [[ -n "$existing" ]]; then
+        fizzy comment create --card "$existing" --body "$body" --quiet >/dev/null
+      else
+        number=$(fizzy card create --board ${notesBoard} --title "$title" --description "$body" --quiet | jq -r .number)
+        fizzy card self-assign "$number" --quiet >/dev/null
+      fi
+    '';
+  };
 in {
   systemd.user.services.morning-brief = {
-    Unit.Description = "Morning brief into today's daily note";
+    Unit = {
+      Description = "Morning brief into today's daily note";
+      OnFailure = ["morning-brief-failed.service"];
+    };
     Service = {
       Type = "oneshot";
       ExecStart = "${notes}/.mise/tasks/morning-brief";
@@ -34,6 +66,14 @@ in {
       ];
       UMask = "0077";
       NoNewPrivileges = true;
+    };
+  };
+
+  systemd.user.services.morning-brief-failed = {
+    Unit.Description = "Report a failed morning brief to Fizzy";
+    Service = {
+      Type = "oneshot";
+      ExecStart = lib.getExe reportFailure;
     };
   };
 
