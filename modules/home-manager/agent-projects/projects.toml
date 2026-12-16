@@ -140,3 +140,7 @@ clone_url = "https://github.com/amfaro/global-catalog.git"
 [[work]]
 path = "~/dev/src/amfaro/llm-usage"
 clone_url = "https://github.com/amfaro/llm-usage.git"
+
+[[work]]
+path = "~/dev/src/amfaro/triage"
+clone_url = "https://github.com/amfaro/triage.git"
