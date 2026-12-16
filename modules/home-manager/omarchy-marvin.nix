@@ -22,6 +22,10 @@
   lanAddress = "192.168.4.26";
   # Home Assistant static LAN address (used for Ember Mug 2 telemetry).
   haUrl = "http://192.168.5.10:8123";
+  # Frigate NVR authenticated LAN API and HA Mosquitto broker (camera alerts & proxy).
+  frigateUrl = "http://192.168.5.20:8971";
+  mqttHost = "192.168.5.10";
+  mqttPort = 1883;
   ssh = "/usr/bin/ssh";
   systemdCreds = "/usr/bin/systemd-creds";
   # Remote hosts running omarchy-voxl.nix (loopback Voxl 6901 + CDP 9222),
@@ -133,12 +137,12 @@
   # Vault tasks shell out to vlt from the Home Manager profile, which the user
   # manager's PATH lacks. Environment= can't extend PATH, so prepend here.
   # Fetch the Home Assistant token, Cloudflare Workers AI credentials, and
-  # optional APNs push credentials from Doppler into the service's private
-  # tmpfs RuntimeDirectory so neither the secrets nor DOPPLER_* env vars enter
-  # marvin or its vault child processes, while keeping encrypted offline
-  # fallbacks in StateDirectory (matching omarchy-credits.nix). Remote Voxl
-  # passwords follow the same tmpfs + encrypted StateDirectory fallback
-  # pattern.
+  # optional APNs push, Frigate API, and Mosquitto MQTT credentials from Doppler
+  # into the service's private tmpfs RuntimeDirectory so neither the secrets nor
+  # DOPPLER_* env vars enter marvin or its vault child processes, while keeping
+  # encrypted offline fallbacks in StateDirectory (matching omarchy-credits.nix).
+  # Remote Voxl passwords follow the same tmpfs + encrypted StateDirectory
+  # fallback pattern.
   start = pkgs.writeShellScript "marvin-start" ''
     export PATH="${config.home.profileDirectory}/bin''${PATH:+:$PATH}"
     if [ -n "''${RUNTIME_DIRECTORY:-}" ] && [ -n "''${STATE_DIRECTORY:-}" ]; then
@@ -200,6 +204,50 @@
         ${pkgs.coreutils}/bin/rm -f "$apns_key_file" "$apns_key_id_file"
         echo "marvin-start: failed to fetch APNs credentials from Doppler; starting without APNs push notifications" >&2
       fi
+      frigate_user_file="$RUNTIME_DIRECTORY/frigate-user"
+      frigate_password_file="$RUNTIME_DIRECTORY/frigate-password"
+      if ${lib.getExe pkgs.doppler} run --no-read-env --no-check-version \
+        --project notes --config prd \
+        --only-secrets MARVIN_FRIGATE_USER,MARVIN_FRIGATE_PASSWORD \
+        --fallback="$STATE_DIRECTORY/doppler-frigate-fallback.json" -- \
+        ${pkgs.bash}/bin/bash -euo pipefail -c '
+          umask 077
+          [ -n "''${MARVIN_FRIGATE_USER:-}" ]
+          [ -n "''${MARVIN_FRIGATE_PASSWORD:-}" ]
+          ${pkgs.coreutils}/bin/rm -f "$1" "$2"
+          printf "%s\n" "$MARVIN_FRIGATE_USER" > "$1"
+          printf "%s\n" "$MARVIN_FRIGATE_PASSWORD" > "$2"
+        ' _ "$frigate_user_file" "$frigate_password_file"; then
+        export MARVIN_FRIGATE_URL=${lib.escapeShellArg frigateUrl}
+        export MARVIN_FRIGATE_USER="$(${pkgs.coreutils}/bin/cat "$frigate_user_file")"
+        export MARVIN_FRIGATE_PASSWORD_FILE="$frigate_password_file"
+      else
+        ${pkgs.coreutils}/bin/rm -f "$frigate_user_file" "$frigate_password_file"
+        echo "marvin-start: failed to fetch Frigate credentials from Doppler; starting without Frigate integration" >&2
+      fi
+      mqtt_user_file="$RUNTIME_DIRECTORY/mqtt-user"
+      mqtt_password_file="$RUNTIME_DIRECTORY/mqtt-password"
+      if ${lib.getExe pkgs.doppler} run --no-read-env --no-check-version \
+        --project notes --config prd \
+        --only-secrets MARVIN_MQTT_USER,MARVIN_MQTT_PASSWORD \
+        --fallback="$STATE_DIRECTORY/doppler-mqtt-fallback.json" -- \
+        ${pkgs.bash}/bin/bash -euo pipefail -c '
+          umask 077
+          [ -n "''${MARVIN_MQTT_USER:-}" ]
+          [ -n "''${MARVIN_MQTT_PASSWORD:-}" ]
+          ${pkgs.coreutils}/bin/rm -f "$1" "$2"
+          printf "%s\n" "$MARVIN_MQTT_USER" > "$1"
+          printf "%s\n" "$MARVIN_MQTT_PASSWORD" > "$2"
+        ' _ "$mqtt_user_file" "$mqtt_password_file"; then
+        export MARVIN_MQTT_HOST=${lib.escapeShellArg mqttHost}
+        export MARVIN_MQTT_PORT="${toString mqttPort}"
+        export MARVIN_MQTT_CLIENT_ID="marvin"
+        export MARVIN_MQTT_USER="$(${pkgs.coreutils}/bin/cat "$mqtt_user_file")"
+        export MARVIN_MQTT_PASSWORD_FILE="$mqtt_password_file"
+      else
+        ${pkgs.coreutils}/bin/rm -f "$mqtt_user_file" "$mqtt_password_file"
+        echo "marvin-start: failed to fetch MQTT credentials from Doppler; starting without Frigate MQTT alerts" >&2
+      fi
       ${syncRemoteVoxlPasswords}
       hosts_file="$RUNTIME_DIRECTORY/computer-hosts.json"
       if (
@@ -216,7 +264,7 @@
         echo "marvin-start: failed to write $hosts_file; starting without remote computer hosts" >&2
       fi
     else
-      echo "marvin-start: RUNTIME_DIRECTORY or STATE_DIRECTORY unset; starting without Home Assistant, Cloudflare Clef, APNs push notifications, or remote computer hosts" >&2
+      echo "marvin-start: RUNTIME_DIRECTORY or STATE_DIRECTORY unset; starting without Home Assistant, Cloudflare Clef, APNs push notifications, Frigate, MQTT alerts, or remote computer hosts" >&2
     fi
     if [ -n "''${CREDENTIALS_DIRECTORY:-}" ] && [ -r "$CREDENTIALS_DIRECTORY/voxl-password" ]; then
       export MARVIN_VOXL_PASSWORD_FILE="$CREDENTIALS_DIRECTORY/voxl-password"
