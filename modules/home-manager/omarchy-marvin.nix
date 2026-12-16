@@ -132,12 +132,13 @@
     remoteComputerHosts;
   # Vault tasks shell out to vlt from the Home Manager profile, which the user
   # manager's PATH lacks. Environment= can't extend PATH, so prepend here.
-  # Fetch the Home Assistant token and Cloudflare Workers AI credentials from
-  # Doppler into the service's private tmpfs RuntimeDirectory so neither the
-  # secrets nor DOPPLER_* env vars enter marvin or its vault child processes,
-  # while keeping encrypted offline fallbacks in StateDirectory (matching
-  # omarchy-credits.nix). Remote Voxl passwords follow the same tmpfs +
-  # encrypted StateDirectory fallback pattern.
+  # Fetch the Home Assistant token, Cloudflare Workers AI credentials, and
+  # optional APNs push credentials from Doppler into the service's private
+  # tmpfs RuntimeDirectory so neither the secrets nor DOPPLER_* env vars enter
+  # marvin or its vault child processes, while keeping encrypted offline
+  # fallbacks in StateDirectory (matching omarchy-credits.nix). Remote Voxl
+  # passwords follow the same tmpfs + encrypted StateDirectory fallback
+  # pattern.
   start = pkgs.writeShellScript "marvin-start" ''
     export PATH="${config.home.profileDirectory}/bin''${PATH:+:$PATH}"
     if [ -n "''${RUNTIME_DIRECTORY:-}" ] && [ -n "''${STATE_DIRECTORY:-}" ]; then
@@ -177,6 +178,28 @@
         ${pkgs.coreutils}/bin/rm -f "$cf_account_file" "$cf_token_file"
         echo "marvin-start: failed to fetch Cloudflare Clef credentials from Doppler; starting without Clef news filter" >&2
       fi
+      apns_key_file="$RUNTIME_DIRECTORY/apns-key.p8"
+      apns_key_id_file="$RUNTIME_DIRECTORY/apns-key-id"
+      if ${lib.getExe pkgs.doppler} run --no-read-env --no-check-version \
+        --project notes --config prd \
+        --only-secrets MARVIN_APNS_KEY_ID,MARVIN_APNS_PRIVATE_KEY \
+        --fallback="$STATE_DIRECTORY/doppler-apns-fallback.json" -- \
+        ${pkgs.bash}/bin/bash -euo pipefail -c '
+          umask 077
+          [ -n "''${MARVIN_APNS_PRIVATE_KEY:-}" ]
+          [ -n "''${MARVIN_APNS_KEY_ID:-}" ]
+          ${pkgs.coreutils}/bin/rm -f "$1" "$2"
+          printf "%s\n" "$MARVIN_APNS_PRIVATE_KEY" > "$1"
+          printf "%s\n" "$MARVIN_APNS_KEY_ID" > "$2"
+        ' _ "$apns_key_file" "$apns_key_id_file"; then
+        export MARVIN_APNS_KEY_FILE="$apns_key_file"
+        export MARVIN_APNS_KEY_ID="$(${pkgs.coreutils}/bin/cat "$apns_key_id_file")"
+        export MARVIN_APNS_TEAM_ID="96RT8K7VDR"
+        export MARVIN_APNS_TOPIC="com.johnallen3d.marvin"
+      else
+        ${pkgs.coreutils}/bin/rm -f "$apns_key_file" "$apns_key_id_file"
+        echo "marvin-start: failed to fetch APNs credentials from Doppler; starting without APNs push notifications" >&2
+      fi
       ${syncRemoteVoxlPasswords}
       hosts_file="$RUNTIME_DIRECTORY/computer-hosts.json"
       if (
@@ -193,7 +216,7 @@
         echo "marvin-start: failed to write $hosts_file; starting without remote computer hosts" >&2
       fi
     else
-      echo "marvin-start: RUNTIME_DIRECTORY or STATE_DIRECTORY unset; starting without Home Assistant, Cloudflare Clef, or remote computer hosts" >&2
+      echo "marvin-start: RUNTIME_DIRECTORY or STATE_DIRECTORY unset; starting without Home Assistant, Cloudflare Clef, APNs push notifications, or remote computer hosts" >&2
     fi
     if [ -n "''${CREDENTIALS_DIRECTORY:-}" ] && [ -r "$CREDENTIALS_DIRECTORY/voxl-password" ]; then
       export MARVIN_VOXL_PASSWORD_FILE="$CREDENTIALS_DIRECTORY/voxl-password"
