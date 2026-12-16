@@ -23,9 +23,9 @@ description: Fast path and entity map for controlling or querying John's Home As
 
 Control with `input_boolean.turn_on` / `input_boolean.turn_off` (except `meditation_mode`):
 
-- `input_boolean.cooking_mode` — bright kitchen task lighting (`scene.cooking`); protects kitchen lights from presence-off and `tv_time`
+- `input_boolean.cooking_mode` ("cook mode" / "cooking mode") — bright kitchen task lighting (`scene.cooking`); protects kitchen lights from presence-off and `tv_time`
 - `input_boolean.hobby_mode` — bright living room project lighting
-- `input_boolean.dad_eating_mode` — cozy living room dining (`script.eating`); protects living room from presence-off and `tv_time`
+- `input_boolean.dad_eating_mode` ("eat mode" / "eating mode") — cozy living room dining (`script.eating`); protects living room from presence-off and `tv_time`
 - `input_boolean.charlie_eating_mode` — island bulb only (`script.charlie_eating`)
 - `input_boolean.working_mode` — bedroom lights (`scene.working`), bypasses bedroom-bathroom presence-off
 - `input_boolean.bathing_mode` — dim warm bathroom (`scene.bathing`), bypasses bathroom presence-off
