@@ -18,11 +18,11 @@ read -r show label color < <(jq -r '
   ($e["sensor.ember_mug_2_state"] | avail) as $s |
   ($e["sensor.ember_mug_2_liquid_level"] | num) as $liq |
   if $cur != null and $s != null and (($s != "empty" and $s != "standby") or (($liq // 0) > 5)) then
-    (if $s == "perfect" or ($tgt != null and (($cur - $tgt) | fabs) <= 3) then ["Ready", "0xff9ccfd8"]
+    (if $s == "perfect" or ($tgt != null and (($cur - $tgt) | fabs) <= 3) then ["", "0xff9ccfd8"]
      elif $s == "heating" then ["Heating", "0xfff6c177"]
      elif $s == "cooling" then ["Cooling", "0xffebbcba"]
      else [($s[:1] | ascii_upcase) + $s[1:], "0xff6e6a86"] end) as [$l, $c] |
-    "on \("\($cur | round)°_\($l)") \($c)"
+    "on \($cur | round)°\(if $l != "" then "_\($l)" else "" end) \($c)"
   else "off - -" end
 ' <<<"$data" 2>/dev/null || echo "off - -")
 
