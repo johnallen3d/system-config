@@ -108,22 +108,12 @@ if [ "${1:-}" = popup ]; then
   exit 0
 fi
 
-rank() {
-  case "$1" in
-    critical) echo 3 ;;
-    warning|unknown) echo 2 ;;
-    *) echo 1 ;;
-  esac
-}
-
-worst=ok
 args=()
 for account in "${accounts[@]}"; do
   IFS=$'\t' read -r severity label < <(claude_summary "$(cache_for "$account")")
-  [ "$(rank "$severity")" -gt "$(rank "$worst")" ] && worst=$severity
   item=llm_usage
   [ "$account" = work ] || item="llm_usage_$account"
   args+=(--set "$item" label="$label" icon.color="$(color_for_severity "$severity")")
 done
 
-sketchybar "${args[@]}" --set llm_usage_logo background.color="$(color_for_severity "$worst")"
+sketchybar "${args[@]}"

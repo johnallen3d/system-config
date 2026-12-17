@@ -48,8 +48,8 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 gaps.inner.horizontal = 15
 gaps.inner.vertical = 15
 gaps.outer.left = 15
-gaps.outer.bottom = 55
-gaps.outer.top = [{ monitor."Built-in Retina Display" = 30 }, 55]
+gaps.outer.bottom = 47
+gaps.outer.top = [{ monitor."Built-in Retina Display" = 15 }, 47]
 gaps.outer.right = 15
 
 # Layout of root containers of non-empty workspaces. The layout is applied only on startup

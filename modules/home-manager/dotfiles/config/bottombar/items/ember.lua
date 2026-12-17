@@ -1,4 +1,5 @@
 local colors = require("colors")
+local style = require("style")
 
 -- Ember mug status from Home Assistant (hidden while disconnected/idle)
 Sbar.add("item", "ember", {
@@ -6,15 +7,17 @@ Sbar.add("item", "ember", {
 	icon = {
 		string = "\u{f7b6}", -- mug-hot
 		color = colors.grey,
-		padding_left = 8,
+		padding_left = 6,
+		padding_right = 6,
 	},
-	background = {
-		height = 32,
-		color = colors.bg1,
-	},
+	background = style.underline(style.p.gold, "bottom"),
 	label = {
-		padding_right = 8,
+		color = style.p.text,
+		padding_left = 0,
+		padding_right = 6,
 	},
+	padding_left = style.gap,
+	padding_right = style.gap,
 	position = "right",
 	update_freq = 30,
 	script = "~/.config/bottombar/plugins/ember.sh",

@@ -1,6 +1,9 @@
-local settings = require("settings")
+local style = require("style")
 
-Sbar.bar(settings.merge(settings.bar, {
-	position = "top",
-	y_offset = 6,
-}))
+local bar = { position = "top" }
+for k, v in pairs(style.bar) do
+	bar[k] = v
+end
+bar.notch_width = style.notch_width
+
+Sbar.bar(bar)

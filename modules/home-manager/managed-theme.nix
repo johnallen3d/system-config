@@ -255,6 +255,7 @@
       muted = "#908CAA";
       accent = "#C4A7E7";
       blue = "#9CCFD8";
+      borderBlue = "#569fba";
       accentText = "#191724";
       green = "#31748F";
       diffAdd = "#9CCFD8";
@@ -971,25 +972,23 @@
 
   mkSketchybarLua = c: ''
     return {
-    	black = ${sketchybarHex c.black},
     	white = ${sketchybarHex c.text},
     	red = ${sketchybarHex c.red},
     	green = ${sketchybarHex c.green},
-    	blue = ${sketchybarHex c.blue},
     	yellow = ${sketchybarHex c.yellow},
-    	orange = ${sketchybarHex c.orange},
-    	magenta = ${sketchybarHex c.magenta},
-      purple = ${sketchybarHex c.purple},
+    	purple = ${sketchybarHex c.purple},
     	grey = ${sketchybarHex c.muted},
     	cyan = ${sketchybarHex c.cyan},
     	transparent = 0x00000000,
     	bg1 = ${sketchybarHex c.bgHighlight},
+    	island = 0xff000000,
     }
   '';
 
   batThemes = lib.mapAttrs (variant: palette: mkBatTheme variant palette) palettes;
-  bordersActiveAccents = lib.mapAttrs (_: palette: sketchybarHex palette.purple) palettes;
-  bordersActiveColors = lib.mapAttrs (_: palette: "glow(${sketchybarHex palette.purple})") palettes;
+  borderAccentHex = palette: sketchybarHex (palette.borderBlue or palette.blue);
+  bordersActiveAccents = lib.mapAttrs (_: borderAccentHex) palettes;
+  bordersActiveColors = lib.mapAttrs (_: palette: "glow(${borderAccentHex palette})") palettes;
   elioThemes = lib.mapAttrs (_: palette: mkElioTheme palette) palettes;
   telegramThemes = lib.mapAttrs (_: palette: mkTelegramTheme palette) palettes;
   piThemes = lib.mapAttrs (variant: palette: mkPiTheme variant palette) palettes;

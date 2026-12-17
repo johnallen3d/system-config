@@ -1,7 +1,8 @@
-local settings = require("settings")
+local style = require("style")
 
-Sbar.bar(settings.merge(settings.bar, {
-	height = 42,
-	position = "bottom",
-	y_offset = 3,
-}))
+local bar = { position = "bottom" }
+for k, v in pairs(style.bar) do
+	bar[k] = v
+end
+
+Sbar.bar(bar)

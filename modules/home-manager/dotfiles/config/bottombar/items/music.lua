@@ -1,21 +1,13 @@
-local colors = require("colors")
+local style = require("style")
+local p = style.p
 
--- Music info item with play/pause icon
+-- Now playing: play/pause glyph + track (yem-updater fills both).
 Sbar.add("item", "music", {
-	icon = {
-		drawing = true,
-		string = "",
-		color = colors.orange,
-		padding_left = 8,
-	},
-	background = {
-		height = 32,
-		color = colors.bg1,
-	},
-	label = {
-		string = "Loading…",
-		padding_right = 8,
-	},
+	icon = { drawing = true, string = "", color = p.iris, padding_left = 6, padding_right = 6 },
+	label = { string = "Loading…", color = p.text, padding_left = 0, padding_right = 6 },
+	background = style.underline(p.iris, "bottom"),
+	padding_left = style.gap,
+	padding_right = style.gap,
 	position = "center",
 })
 

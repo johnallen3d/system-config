@@ -1,37 +1,18 @@
-local colors = require("colors")
-local settings = require("settings")
+local style = require("style")
+local p = style.p
 
-Sbar.add(
-	"item",
-	"front_app_logo",
-	settings.merge(settings.icon.left, {
-		icon = {
-			string = "",
-			width = settings.logo.size,
-			align = "center",
-		},
-		background = {
-			color = colors.green,
-			height = settings.logo.size,
-		},
-		padding_left = 1,
-	})
-)
-
-local front_app = Sbar.add(
-	"item",
-	"front_app",
-	settings.merge(settings.item.left, {
-		update_freq = 5,
-	})
-)
+local front_app = Sbar.add("item", "front_app", {
+	position = "left",
+	icon = { string = "\u{f37e}", color = p.pine, padding_left = 6, padding_right = 6 },
+	label = { color = p.text, padding_left = 0, padding_right = 6 },
+	background = style.underline(p.pine),
+	padding_left = style.gap,
+	padding_right = style.gap,
+	update_freq = 5,
+})
 
 front_app:subscribe("front_app_switched", function(env)
-	front_app:set({
-		label = {
-			string = env.INFO,
-		},
-	})
+	front_app:set({ label = { string = env.INFO } })
 end)
 
-return { "front_app_logo", "front_app" }
+return { "front_app" }
