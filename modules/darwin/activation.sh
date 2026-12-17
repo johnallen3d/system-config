@@ -17,11 +17,9 @@ EOF
 apps=(
   # I _think_ AeroSpace is installing it's own LaunchAgent
   # AeroSpace
-  "CleanShot X"
   Dropbox
   # Lunar
   OrbStack
-  Raycast
   Rocket
 )
 

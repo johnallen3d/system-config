@@ -90,7 +90,6 @@
       "claude"
       # TODO: this is quite out of date
       # "claude-code"
-      "cleanshot"
       "cloudmounter"
       "codex"
       "discord"
@@ -117,7 +116,6 @@
       "notunes"
       "obsidian"
       "orbstack"
-      "raycast"
       "rocket"
       "royal-tsx"
       "search-browser"
