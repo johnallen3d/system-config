@@ -73,6 +73,8 @@ EOF'') managedTheme.variantNames}
     substituteInPlace "$out/sketchybar/plugins/llm-usage.sh" \
       --replace-fail '@workUsageJson@' '${llmUsageJson}' \
       --replace-fail '@personalUsageJson@' '${llmUsagePersonalJson}'
+    substituteInPlace "$out/bottombar/plugins/ember.sh" \
+      --replace-fail '@doppler@' '${lib.getExe pkgs.doppler}'
     cat > "$out/sketchybar/colors.lua" <<'EOF'
 ${managedTheme.sketchybarColorsLua}
 EOF

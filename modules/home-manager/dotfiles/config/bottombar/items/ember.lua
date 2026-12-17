@@ -1,6 +1,6 @@
 local colors = require("colors")
 
--- Ember mug status from Marvin's /api/ember (hidden while disconnected)
+-- Ember mug status from Home Assistant (hidden while disconnected/idle)
 Sbar.add("item", "ember", {
 	drawing = false,
 	icon = {
