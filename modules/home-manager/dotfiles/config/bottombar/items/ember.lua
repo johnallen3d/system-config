@@ -4,6 +4,8 @@ local style = require("style")
 -- Ember mug status from Home Assistant (hidden while disconnected/idle)
 Sbar.add("item", "ember", {
 	drawing = false,
+	-- Override shared default updates="when_shown" so ember.sh keeps polling while hidden.
+	updates = true,
 	icon = {
 		string = "\u{f7b6}", -- mug-hot
 		color = colors.grey,
