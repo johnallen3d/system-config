@@ -5,7 +5,8 @@
 -- visible seam around the notch. Labels match the island's title text: white,
 -- 11pt system Semibold with font smoothing. Every item gets a 2pt accent
 -- underline on the bar's inner edge. The top bar reserves a notch_width gap
--- (the island's 520pt "spacious" strip) in the middle for the island.
+-- in the middle wide enough to clear Vorssaint's widest alert banners
+-- (195pt notch + two 190pt max wings = 575pt, plus breathing room).
 local colors = require("colors")
 
 local p = {
@@ -17,7 +18,7 @@ local p = {
 	love = colors.red,
 }
 
-local S = { p = p, gap = 5, notch_width = 520 }
+local S = { p = p, gap = 5, notch_width = 620 }
 
 S.bar = {
 	height = 32,
