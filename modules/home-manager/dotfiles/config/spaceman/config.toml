@@ -1,0 +1,280 @@
+# Spaceman (https://anoma.ly/spaceman/) trial config, mapped from
+# ../aerospace/aerospace.toml. Home Manager activation copies this to
+# ~/Library/Application Support/Spaceman/config.toml when it changes, which
+# overwrites edits made in Spaceman's Settings window, so edit it here.
+# AeroSpace workspace 0 is Spaceman 10.
+version = 1
+
+[settings]
+hud = false
+menu_bar_icon = "off"
+trackpad_swipe = false
+# Binary-split tree: each new window splits the focused tile along its longer side.
+layout = "dwindle"
+# AeroSpace: on-focused-monitor-changed = move-mouse monitor-lazy-center.
+mouse_follows_focus = "display"
+
+# Spaceman gaps are global, not per display, and the top gap sits below the
+# space macOS reserves (the menu bar/notch strip on the built-in display). Top
+# matches the sides for the built-in display; on an external with the menu bar
+# auto-hidden, SketchyBar will overlap the top 32pt of tiles (AeroSpace used 47
+# there).
+[settings.gaps]
+inner = 15
+outer = 15
+bottom = 47
+
+[shortcuts]
+# Built-ins already match AeroSpace for alt+h/j/k/l (focus), alt+shift+h/j/k/l
+# (move), alt+tab (back-and-forth), alt+/ (layout axis); they are repeated
+# below so the mapping is explicit.
+defaults = true
+
+[shortcuts.bindings]
+"ctrl+1" = "switch 1"
+"ctrl+2" = "switch 2"
+"ctrl+3" = "switch 3"
+"ctrl+4" = "switch 4"
+"ctrl+5" = "switch 5"
+"ctrl+6" = "switch 6"
+"ctrl+7" = "switch 7"
+"ctrl+8" = "switch 8"
+"ctrl+9" = "switch 9"
+"ctrl+0" = "switch 10"
+
+"ctrl+shift+1" = "move 1 --follow"
+"ctrl+shift+2" = "move 2 --follow"
+"ctrl+shift+3" = "move 3 --follow"
+"ctrl+shift+4" = "move 4 --follow"
+"ctrl+shift+5" = "move 5 --follow"
+# ctrl+shift+6 stays free for Neovim's alternate-buffer shortcut.
+"ctrl+shift+7" = "move 7 --follow"
+"ctrl+shift+8" = "move 8 --follow"
+"ctrl+shift+9" = "move 9 --follow"
+"ctrl+shift+0" = "move 10 --follow"
+
+# Workspaces live on ctrl, so release the built-in Option+number chords.
+"alt+1" = "none"
+"alt+2" = "none"
+"alt+3" = "none"
+"alt+4" = "none"
+"alt+5" = "none"
+"alt+6" = "none"
+"alt+7" = "none"
+"alt+8" = "none"
+"alt+9" = "none"
+"alt+0" = "none"
+"alt+shift+1" = "none"
+"alt+shift+2" = "none"
+"alt+shift+3" = "none"
+"alt+shift+4" = "none"
+"alt+shift+5" = "none"
+"alt+shift+6" = "none"
+"alt+shift+7" = "none"
+"alt+shift+8" = "none"
+"alt+shift+9" = "none"
+"alt+shift+0" = "none"
+
+"alt+h" = "focus left"
+"alt+j" = "focus down"
+"alt+k" = "focus up"
+"alt+l" = "focus right"
+
+"alt+shift+h" = "move-direction left"
+"alt+shift+j" = "move-direction down"
+"alt+shift+k" = "move-direction up"
+"alt+shift+l" = "move-direction right"
+
+"alt+tab" = "back-and-forth"
+"alt+/" = "layout"
+
+# Fullscreen Layout: every tile fills the workspace, focused one in front
+# (AeroSpace accordion / fullscreen).
+"alt+," = "fullscreen"
+"ctrl+alt+f" = "fullscreen"
+
+# AeroSpace resized by 300; Spaceman steps are fixed at 50 points.
+"cmd+shift+h" = "resize shrink"
+"cmd+shift+k" = "resize shrink"
+"cmd+shift+l" = "resize grow"
+"cmd+shift+j" = "resize grow"
+
+[labs]
+focus_border = true
+
+# Rules run in order; first match wins.
+
+# Browser picture-in-picture follows every workspace on its display.
+[[rules]]
+title = "Picture in Picture"
+action = "pin"
+
+[[rules]]
+bundle_id = "com.1password.1password"
+action = "float"
+
+[[rules]]
+bundle_id = "com.apple.systempreferences"
+action = "float"
+
+[[rules]]
+bundle_id = "com.vorssaint.utils"
+action = "float"
+
+[[rules]]
+bundle_id = "com.tinyspeck.slackmacgap"
+action = "route"
+workspace = 2
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.mail"
+action = "route"
+workspace = 3
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.MobileSMS"
+action = "route"
+workspace = 4
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.Music"
+action = "route"
+workspace = 5
+windows = "all"
+
+[[rules]]
+bundle_id = "md.obsidian"
+action = "route"
+workspace = 5
+windows = "all"
+
+[[rules]]
+bundle_id = "com.tdesktop.Telegram"
+action = "route"
+workspace = 5
+windows = "all"
+
+[[rules]]
+bundle_id = "com.johnallen3d.marvin"
+action = "route"
+workspace = 5
+windows = "all"
+
+[[rules]]
+bundle_id = "com.microsoft.VSCode"
+action = "route"
+workspace = 6
+windows = "all"
+
+[[rules]]
+bundle_id = "com.jetbrains.datagrip"
+action = "route"
+workspace = 6
+windows = "all"
+
+[[rules]]
+bundle_id = "dev.zed.Zed"
+action = "route"
+workspace = 6
+windows = "all"
+
+# OrbStack
+[[rules]]
+bundle_id = "dev.kdrag0n.MacVirt"
+action = "route"
+workspace = 7
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.iCal"
+action = "route"
+workspace = 7
+windows = "all"
+
+[[rules]]
+bundle_id = "io.robbie.HomeAssistant"
+action = "route"
+workspace = 7
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.finder"
+action = "route"
+workspace = 8
+windows = "all"
+
+[[rules]]
+bundle_id = "com.ardia.browser"
+action = "route"
+workspace = 9
+windows = "all"
+
+[[rules]]
+bundle_id = "org.alacritty"
+action = "route"
+workspace = 10
+windows = "all"
+
+[[rules]]
+bundle_id = "app.supabit.supacode"
+action = "route"
+workspace = 10
+windows = "all"
+
+[[rules]]
+bundle_id = "com.mitchellh.ghostty"
+action = "route"
+workspace = 10
+windows = "all"
+
+[[rules]]
+bundle_id = "com.superlogical.rex"
+action = "route"
+workspace = 10
+windows = "all"
+
+# 1-4 on the built-in display, 5-10 on the external. Spaceman matches one
+# exact display name or UUID (no pattern list); a missing display falls back
+# to the main display.
+[[workspaces]]
+workspace = 1
+monitor = "Built-in Retina Display"
+
+[[workspaces]]
+workspace = 2
+monitor = "Built-in Retina Display"
+
+[[workspaces]]
+workspace = 3
+monitor = "Built-in Retina Display"
+
+[[workspaces]]
+workspace = 4
+monitor = "Built-in Retina Display"
+
+[[workspaces]]
+workspace = 5
+monitor = "LG HDR 4K"
+
+[[workspaces]]
+workspace = 6
+monitor = "LG HDR 4K"
+
+[[workspaces]]
+workspace = 7
+monitor = "LG HDR 4K"
+
+[[workspaces]]
+workspace = 8
+monitor = "LG HDR 4K"
+
+[[workspaces]]
+workspace = 9
+monitor = "LG HDR 4K"
+
+[[workspaces]]
+workspace = 10
+monitor = "LG HDR 4K"

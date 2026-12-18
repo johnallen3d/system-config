@@ -139,6 +139,50 @@
                 "type": "basic"
               }
             ]
+          },
+          {
+            "description": "Option+Command+L pauses yem and starts the screen saver",
+            "manipulators": [
+              {
+                "from": {
+                  "key_code": "l",
+                  "modifiers": {
+                    "mandatory": [
+                      "option",
+                      "command"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "/etc/profiles/per-user/john.allen/bin/yem pause && open -a ScreenSaverEngine"
+                  }
+                ],
+                "type": "basic"
+              }
+            ]
+          },
+          {
+            "description": "Control+Command+P toggles yem playback",
+            "manipulators": [
+              {
+                "from": {
+                  "key_code": "p",
+                  "modifiers": {
+                    "mandatory": [
+                      "control",
+                      "command"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "/etc/profiles/per-user/john.allen/bin/yem toggle"
+                  }
+                ],
+                "type": "basic"
+              }
+            ]
           }
         ]
       },

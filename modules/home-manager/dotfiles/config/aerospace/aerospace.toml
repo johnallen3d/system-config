@@ -14,8 +14,8 @@ after-login-command = []
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands.html
 after-startup-command = ['workspace 5', 'layout h_accordion']
 
-# Start AeroSpace at login
-start-at-login = true
+# Start AeroSpace at login (off while trialling Spaceman; set true to roll back)
+start-at-login = false
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide.html#normalization
 enable-normalization-flatten-containers = true

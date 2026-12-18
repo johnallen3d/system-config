@@ -13,6 +13,10 @@
 
     taps = [
       {
+        name = "anomalyco/tap";
+        trusted = true;
+      }
+      {
         name = "FelixKratz/homebrew-formulae";
         trusted = true;
       }
@@ -83,7 +87,9 @@
     casks = [
       "1password"
       "1password-cli"
+      # Kept installed for rollback during the Spaceman trial; start-at-login is off.
       "aerospace"
+      "anomalyco/tap/spaceman"
       "arc"
       "brave-browser"
       "carbon-copy-cloner"

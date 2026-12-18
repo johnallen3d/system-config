@@ -149,6 +149,25 @@ in {
       fi
     '');
 
+  # Spaceman reloads config.toml only when its mtime changes, and a symlink into
+  # the Nix store always reports 1970, so install a plain copy instead. Copy only
+  # on a content change so Spaceman live-reloads without a restart. Edits made in
+  # Spaceman's Settings window are overwritten here when they differ.
+  home.activation.spacemanConfig = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin
+    (lib.hm.dag.entryAfter ["linkGeneration"] ''
+      src=${./dotfiles/config/spaceman/config.toml}
+      dir="$HOME/Library/Application Support/Spaceman"
+      dest="$dir/config.toml"
+      if [ -L "$dest" ]; then
+        run rm -f "$dest"
+      fi
+      if ! cmp -s "$src" "$dest" 2>/dev/null; then
+        run mkdir -p "$dir"
+        run install -m 0644 "$src" "$dest.tmp"
+        run mv -f "$dest.tmp" "$dest"
+      fi
+    '');
+
   launchd.agents.llm-usage = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = true;
     config = {
