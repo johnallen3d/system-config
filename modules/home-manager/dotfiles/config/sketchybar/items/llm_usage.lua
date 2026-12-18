@@ -5,6 +5,7 @@ local p = style.p
 local app_font = { family = "sketchybar-app-font", style = "Regular", size = 15.0 }
 local row_font = { family = "Cascadia Code PL", size = 12.0 }
 local script = "~/.config/sketchybar/plugins/llm-usage.sh"
+local claude_orange = 0xffd97757
 
 -- Added personal, work, logo because "q" fills right-to-left from the notch.
 Sbar.add("item", "llm_usage_personal", {
@@ -36,7 +37,7 @@ Sbar.add("item", "llm_usage", {
 
 Sbar.add("item", "llm_usage_logo", {
 	position = "q",
-	icon = { string = ":claude:", font = app_font, color = p.text, padding_left = 6, padding_right = 2 },
+	icon = { string = ":claude:", font = app_font, color = claude_orange, padding_left = 6, padding_right = 2 },
 	label = { drawing = false },
 	background = style.underline(p.foam),
 	padding_left = style.gap,
