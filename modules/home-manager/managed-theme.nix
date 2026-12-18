@@ -988,7 +988,7 @@
   batThemes = lib.mapAttrs (variant: palette: mkBatTheme variant palette) palettes;
   borderAccentHex = palette: sketchybarHex (palette.borderBlue or palette.blue);
   bordersActiveAccents = lib.mapAttrs (_: borderAccentHex) palettes;
-  bordersActiveColors = lib.mapAttrs (_: palette: "glow(${borderAccentHex palette})") palettes;
+  bordersActiveColors = bordersActiveAccents;
   elioThemes = lib.mapAttrs (_: palette: mkElioTheme palette) palettes;
   telegramThemes = lib.mapAttrs (_: palette: mkTelegramTheme palette) palettes;
   piThemes = lib.mapAttrs (variant: palette: mkPiTheme variant palette) palettes;
