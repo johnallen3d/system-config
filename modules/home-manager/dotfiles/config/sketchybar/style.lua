@@ -2,13 +2,14 @@
 --
 -- Both bars are full-width strips pinned to the screen edge, pure black: the
 -- Vorssaint Dynamic Island is always black, and any other shade leaves a
--- visible seam around the notch. Every item gets a 2pt accent underline on
--- the bar's inner edge and keeps its label in the text colour. The top bar
--- reserves a notch_width gap in the middle for the island.
+-- visible seam around the notch. Labels match the island's title text: white,
+-- 11pt system Semibold with font smoothing. Every item gets a 2pt accent
+-- underline on the bar's inner edge. The top bar reserves a notch_width gap
+-- (the island's 520pt "spacious" strip) in the middle for the island.
 local colors = require("colors")
 
 local p = {
-	text = colors.white,
+	text = 0xffffffff,
 	pine = colors.green,
 	foam = colors.cyan,
 	gold = colors.yellow,
@@ -16,7 +17,7 @@ local p = {
 	love = colors.red,
 }
 
-local S = { p = p, gap = 5, notch_width = 540 }
+local S = { p = p, gap = 5, notch_width = 520 }
 
 S.bar = {
 	height = 32,
@@ -27,6 +28,7 @@ S.bar = {
 	color = colors.island,
 	shadow = false,
 	blur_radius = 0,
+	font_smoothing = true,
 	border_width = 0,
 }
 

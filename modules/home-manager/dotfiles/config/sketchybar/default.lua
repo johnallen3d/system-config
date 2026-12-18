@@ -11,6 +11,7 @@ Sbar.default({
 	},
 	label = {
 		font = settings.font.label,
+		y_offset = 1,
 		color = colors.white,
 		padding_left = settings.padding,
 		padding_right = settings.padding,

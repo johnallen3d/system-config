@@ -1,14 +1,14 @@
 return {
 	font = {
 		label = {
-			family = "Cascadia Code PL",
-			style = "SemiBold",
-			size = 14.0,
+			family = ".AppleSystemUIFont",
+			style = "Semibold",
+			size = 11.0,
 		},
 		icon = {
 			family = "Font Awesome 6 Pro",
 			style = "Regular",
-			size = 14.0,
+			size = 12.0,
 		},
 		brand = {
 			family = "Font Awesome 6 Brands",
