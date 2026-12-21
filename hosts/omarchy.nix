@@ -11,6 +11,7 @@
     ../modules/home-manager/omarchy-credits.nix
     ../modules/home-manager/omarchy-marvin.nix
     ../modules/home-manager/omarchy-morning-brief.nix
+    ../modules/home-manager/omarchy-reconcile-sync-conflicts.nix
     ../modules/home-manager/omarchy-syncthing-lan.nix
     ../modules/home-manager/omarchy-voxl.nix
   ];
