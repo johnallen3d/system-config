@@ -7,6 +7,8 @@
   common = import ../common/common.nix {inherit pkgs;};
   musicDir = common.commonVariables.MUSIC_DIR;
   managedTheme = import ./managed-theme.nix {inherit lib;};
+  activePalette = managedTheme.activeTheme.palette;
+  sketchybarHex = hex: "0xff${lib.toLower (lib.removePrefix "#" hex)}";
   llmUsage = import ./packages/llm-usage.nix {inherit pkgs;};
   llmUsageJson = "${config.xdg.cacheHome}/llm-usage/usage.json";
   llmUsageState = "${config.home.homeDirectory}/.local/state/llm-usage";
@@ -74,7 +76,10 @@ EOF'') managedTheme.variantNames}
       --replace-fail '@workUsageJson@' '${llmUsageJson}' \
       --replace-fail '@personalUsageJson@' '${llmUsagePersonalJson}'
     substituteInPlace "$out/bottombar/plugins/ember.sh" \
-      --replace-fail '@doppler@' '${lib.getExe pkgs.doppler}'
+      --replace-fail '@doppler@' '${lib.getExe pkgs.doppler}' \
+      --replace-fail '@emberLineOk@' '${sketchybarHex (activePalette.diffAdd or activePalette.green)}' \
+      --replace-fail '@emberLineWarn@' '${sketchybarHex activePalette.yellow}' \
+      --replace-fail '@emberLineBad@' '${sketchybarHex activePalette.red}'
     cat > "$out/sketchybar/colors.lua" <<'EOF'
 ${managedTheme.sketchybarColorsLua}
 EOF
