@@ -154,6 +154,23 @@ in {
       fi
     '');
 
+  # Vorssaint applies settings.plist only at launch, so restart a running
+  # instance when the managed file changed between generations.
+  home.activation.vorssaintRestart = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin
+    (lib.hm.dag.entryAfter ["linkGeneration"] ''
+      rel=home-files/.config/vorssaint/settings.plist
+      if [ -z "''${DRY_RUN:-}" ] && /usr/bin/pgrep -xq Vorssaint \
+        && ! cmp -s "''${oldGenPath:-/nonexistent}/$rel" "$newGenPath/$rel"; then
+        echo "Restarting Vorssaint to apply managed settings"
+        /usr/bin/osascript -e 'tell application id "com.vorssaint.utils" to quit' >/dev/null 2>&1 || true
+        for _ in $(seq 1 20); do
+          /usr/bin/pgrep -xq Vorssaint || break
+          sleep 0.5
+        done
+        /usr/bin/open -gb com.vorssaint.utils || echo "warning: could not relaunch Vorssaint" >&2
+      fi
+    '');
+
   # Spaceman reloads config.toml only when its mtime changes, and a symlink into
   # the Nix store always reports 1970, so install a plain copy instead. Copy only
   # on a content change so Spaceman live-reloads without a restart. Edits made in
@@ -318,6 +335,10 @@ EOF
         violent = "Violent Femmes/Violent Femmes"
       '';
     } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+      # Vorssaint reads this only at launch; managed keys win, unlisted keys
+      # stay local. See vorssaintRestart for applying changes.
+      ".config/vorssaint/settings.plist".source = ./dotfiles/vorssaint-settings.plist;
+
       ".config/rex" = {
         source = ./dotfiles/config/rex;
         recursive = true;
