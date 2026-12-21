@@ -1,6 +1,6 @@
 ---
 name: authoring-commits
-description: Use when creating git commits, writing commit messages, staging changes for commit, or running git commit. Enforces conventional commit format and structured messaging. MUST be invoked before ANY git commit command.
+description: Load before any git commit.
 ---
 
 # Authoring Commits

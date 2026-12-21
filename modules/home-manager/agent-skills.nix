@@ -37,7 +37,7 @@
   ];
   # Personal-only procedures moved out of the always-loaded instructions.
   personalSkillSources = {
-    delegating-to-subagents = ./agent-skills/delegating-to-subagents/SKILL.md;
+    coordinator = ./agent-skills/coordinator/SKILL.md;
     design-options = ./agent-skills/design-options/SKILL.md;
     home-assistant = ./agent-skills/home-assistant/SKILL.md;
     implementation-attribution = ./agent-skills/implementation-attribution/SKILL.md;

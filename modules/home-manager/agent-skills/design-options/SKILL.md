@@ -1,6 +1,6 @@
 ---
 name: design-options
-description: Run a multi-model design bake-off across Switchyard child tasks (Claude Opus, Antigravity Gemini Neon, Nano Banana via Ardia, plus optional extra directions) and publish a combined dark-theme HTML comparison report on the tailnet.
+description: Load when John asks for design options, mockups, or a design report.
 ---
 
 # Multi-model design options

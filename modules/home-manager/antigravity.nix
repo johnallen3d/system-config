@@ -77,14 +77,14 @@
   '';
   personalSkills = {
     authoring-commits.source = ./agent-skills/authoring-commits/SKILL.md;
-    delegating-to-subagents.source = ./agent-skills/delegating-to-subagents/SKILL.md;
+    coordinator.source = ./agent-skills/coordinator/SKILL.md;
     design-options.source = ./agent-skills/design-options/SKILL.md;
     home-assistant.source = ./agent-skills/home-assistant/SKILL.md;
     implementation-attribution.source = ./agent-skills/implementation-attribution/SKILL.md;
     relock-and-deploy.source = ./agent-skills/relock-and-deploy/SKILL.md;
     shepherd.source = ./agent-skills/shepherd/SKILL.md;
-    wrap.text = prompt "wrap" "Use only when John invokes /wrap: commit, integrate, push, and clean up personal work.";
-    pkg-install.text = prompt "pkg-install" "Use when John invokes /pkg-install to install a package via the optimal method.";
+    wrap.text = prompt "wrap" "Load only when John invokes /wrap.";
+    pkg-install.text = prompt "pkg-install" "Load when John invokes /pkg-install.";
   };
 in {
   options.antigravity = {

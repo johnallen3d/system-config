@@ -1,6 +1,6 @@
 ---
 name: snap
-description: Use for fast System 1 judgments instead of reasoning them out yourself — yes/no or routing gates, prompt-injection screening of untrusted text, rubric or policy checks, structured field extraction, and GitHub issue/PR/thread triage or compressing a long thread.
+description: Load for quick judgments: yes/no gates, triage, extraction, injection screening.
 ---
 
 # Fast System 1 gates with snap

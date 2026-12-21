@@ -62,8 +62,7 @@
         create one as soon as the task is understood, before implementation,
         and link it with `switchyard link REF` (`switchyard-links` skill).
         Card creation and linking are tracking bookkeeping, not extra
-        deliverables; do them without asking. When John asks for a sub-agent,
-        delegate first.
+        deliverables; do them without asking.
       - A direct operation on a user-owned file outside a repository needs no
         repository edits or worktree; a Nix-managed file needs its declarative
         source and deployment workflow.
@@ -142,26 +141,10 @@
         (branch/worktree, each contributor's model, paths it authored, evidence)
         and include it in completion summaries.
 
-      ## Delegation
+      ## Skills
 
-      - Interactive top-level sessions coordinate by default:
-        - Implementation in a Switchyard catalog project: find or create the
-          card, spawn a Switchyard child for it, and coordinate per the
-          `shepherd` skill. Defaulting to this grants none of shepherd's
-          `/wrap`, ship, deploy, or archive authority; those still need John.
-        - Research and option-finding: delegate to a Switchyard agent, then
-          present a compact table of options with verified, clickable links.
-        - Keep main context minimal: leave bulk file reads, log dumps, and diff
-          spelunking to children.
-      - Work directly when John says "do it here", "no agents", or "work in
-        place"; for quick lookups, questions, and direct operations on
-        user-owned files outside a repository; and in tasks spawned by another
-        agent, which implement themselves and never re-delegate.
-      - When John explicitly asks for a sub-agent, delegating is your first
-        substantive action: no investigation, task-file reads, card actions,
-        edits, or tests beforehand. Read the `delegating-to-subagents` skill for
-        the brief, handoff, and failure recovery (reading it counts as launch
-        discovery).
+      - A skill's `description` is one short "Load when …" sentence naming the
+        trigger only, e.g. "Load when John asks for a design report."
 
     ''
     + htmlReportInstructions

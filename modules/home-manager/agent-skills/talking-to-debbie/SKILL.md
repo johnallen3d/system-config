@@ -1,6 +1,6 @@
 ---
 name: talking-to-debbie
-description: Use whenever replying to or messaging Debbie on Slack, or writing GitHub comments directed at her. Keeps replies short, plain, reassuring, and in John's voice.
+description: Load when writing to Debbie on Slack or GitHub.
 ---
 
 # Talking to Debbie

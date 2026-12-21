@@ -1,6 +1,6 @@
 ---
 name: implementation-attribution
-description: Use before any personal git commit (including /wrap) to decide Co-Authored-By trailers, and when writing an implementation completion or checkpoint summary.
+description: Load before a personal commit or a completion summary.
 ---
 
 # Implementation attribution

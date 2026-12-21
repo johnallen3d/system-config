@@ -1,6 +1,6 @@
 ---
 name: shepherd
-description: Spawn child tasks, review and guide them to green PRs, and archive finished tasks.
+description: Load when John asks to shepherd work through child tasks.
 ---
 
 # Shepherd work through child tasks

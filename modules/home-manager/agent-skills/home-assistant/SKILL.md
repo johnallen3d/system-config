@@ -1,6 +1,6 @@
 ---
 name: home-assistant
-description: Fast path and entity map for controlling or querying John's Home Assistant via MCP (lights, apartment modes, locks, vacuum, air purifier, presence, media). Use for ANY Home Assistant request.
+description: Load for any Home Assistant request.
 ---
 
 # Home Assistant

@@ -1,6 +1,6 @@
 ---
 name: relock-and-deploy
-description: Use in a system-config task that relocks one flake input (e.g. marvin, switchyard) to a pushed commit and deploys it, typically spawned by another repository's /wrap or ship request.
+description: Load when relocking a flake input in system-config and deploying it.
 ---
 
 # Relock one flake input and deploy it

@@ -1,6 +1,6 @@
 ---
 name: switchyard-links
-description: Use when a task branch gains a card, issue, or PR.
+description: Load when a task branch gains a card, issue, or PR.
 ---
 
 # Link Switchyard tasks to their work items
