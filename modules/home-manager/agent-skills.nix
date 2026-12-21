@@ -40,6 +40,7 @@
     delegating-to-subagents = ./agent-skills/delegating-to-subagents/SKILL.md;
     home-assistant = ./agent-skills/home-assistant/SKILL.md;
     implementation-attribution = ./agent-skills/implementation-attribution/SKILL.md;
+    relock-and-deploy = ./agent-skills/relock-and-deploy/SKILL.md;
     shepherd = ./agent-skills/shepherd/SKILL.md;
   };
   personalSkills = lib.concatMapAttrs (name: source: {

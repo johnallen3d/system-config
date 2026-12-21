@@ -80,6 +80,7 @@
     delegating-to-subagents.source = ./agent-skills/delegating-to-subagents/SKILL.md;
     home-assistant.source = ./agent-skills/home-assistant/SKILL.md;
     implementation-attribution.source = ./agent-skills/implementation-attribution/SKILL.md;
+    relock-and-deploy.source = ./agent-skills/relock-and-deploy/SKILL.md;
     shepherd.source = ./agent-skills/shepherd/SKILL.md;
     wrap.text = prompt "wrap" "Use only when John invokes /wrap: commit, integrate, push, and clean up personal work.";
     pkg-install.text = prompt "pkg-install" "Use when John invokes /pkg-install to install a package via the optimal method.";
