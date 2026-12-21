@@ -267,11 +267,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797518273,
-        "narHash": "sha256-VLltf5mP84t9G47fSU0g4q2tAiDR00fT8nNELQgfyiE=",
+        "lastModified": 1797872836,
+        "narHash": "sha256-ce3zEPcroAr8uI44CCVQ/4L1Wgy31Qy2lz51CRhoCew=",
         "owner": "johnallen3d",
         "repo": "switchyard",
-        "rev": "4ec774d5ba9213deb74009284ebe8f00e941ec2d",
+        "rev": "6794188a5cd13c4df181aca166fb42e617b45866",
         "type": "github"
       },
       "original": {
