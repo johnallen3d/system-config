@@ -78,6 +78,7 @@
   personalSkills = {
     authoring-commits.source = ./agent-skills/authoring-commits/SKILL.md;
     delegating-to-subagents.source = ./agent-skills/delegating-to-subagents/SKILL.md;
+    design-options.source = ./agent-skills/design-options/SKILL.md;
     home-assistant.source = ./agent-skills/home-assistant/SKILL.md;
     implementation-attribution.source = ./agent-skills/implementation-attribution/SKILL.md;
     relock-and-deploy.source = ./agent-skills/relock-and-deploy/SKILL.md;

@@ -24,6 +24,16 @@
   taskScopeInstructions = builtins.readFile ./agent-projects/task-scope-instructions.md;
   deploymentInstructions = builtins.readFile ./agent-projects/deployment-instructions.md;
   htmlReportInstructions = builtins.readFile ./agent-projects/html-report-instructions.md;
+  publishReport = pkgs.writeShellApplication {
+    name = "publish-report";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.curl
+      pkgs.jq
+      pkgs.python3
+    ];
+    text = builtins.readFile ./agent-projects/publish-report.sh;
+  };
   omarchyInstructions = lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
 
     ## Arch/Omarchy
@@ -176,6 +186,8 @@ in {
     default = "";
     description = "Host-specific rules appended to personal and work agents' global instructions.";
   };
+
+  config.home.packages = [publishReport];
 
   # Shared directory context, not project dependencies (those stay in mise).
   # Home Manager must fail on unexpected unmanaged files; review/back up before
