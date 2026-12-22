@@ -3,11 +3,11 @@
     "cliproxyModels": {
       "flake": false,
       "locked": {
-        "lastModified": 1797001827,
-        "narHash": "sha256-e4BYiBsMPLGzyte2bedjSZILjz5DzNQk3yATiha5t4k=",
+        "lastModified": 1797962066,
+        "narHash": "sha256-ymv9IWHI0OOOxjSN/lbwIhdHNCnlGaX+bqvRPsCrWAA=",
         "owner": "router-for-me",
         "repo": "models",
-        "rev": "3f245b8d47159ba7f431b8fc5ac8fde85472e148",
+        "rev": "2261ebd4ecc24848fea201af67a76f152286f3c1",
         "type": "github"
       },
       "original": {

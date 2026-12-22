@@ -203,14 +203,14 @@ still take precedence over role aliases. Restart existing work Claude sessions
 when convenient after changing agent definitions; they may retain loaded roles.
 
 The saved default model is
-preserved; the existing `opus` selection resolves to Opus 5.5.
+preserved (legacy `claude-opus-5-5` selections migrate to `opus`); the existing `opus` selection resolves to Opus 5.6.
 
 The `/model` picker has six labeled entries, in this order:
 
 | Label | Exact gateway model ID |
 | --- | --- |
 | Claude Haiku 5.5 | `claude-haiku-5-5` |
-| Claude Opus 5.5 | `claude-opus-5-5` |
+| Claude Opus 5.6 | `claude-opus-5-6` |
 | Claude Fable 5.1 | `claude-fable-5-1` |
 | Codex 6 Luna | `gpt-6-luna` |
 | Codex 6.1 Sol | `gpt-6.1-sol` |
@@ -221,7 +221,7 @@ Use plain `claude` in the shared Amfaro context and `/model` to switch; explicit
 accounts. The curated picker replaces the built-in lineup, rather than relying
 on discovery that filters out non-Claude IDs. Sonnet 5.5 remains a pinned helper
 alias for existing subagents, not an extra picker entry. Omarchy's Nix-managed
-Claude is pinned to official 2.1.329; Haiku 5.5 needs >=2.1.293 and gateway tool search >=2.1.305; Mac's
+Claude is pinned to official 2.1.356; Opus 5.6 needs >=2.1.354 (Haiku 5.5 >=2.1.293, gateway tool search >=2.1.305); Mac's
 existing native Claude must also meet that minimum.
 
 Codex through Claude Code uses the gateway's Messages-to-Responses translation.
@@ -257,7 +257,7 @@ Opus/Sonnet 5.5 High. Moving onto that provider sets the default model to
 `gemini-4-neon-xhigh` once; later choices are preserved.
 
 Personal Claude Code's picker lists Gemini 4 Neon and Hydrogen, the paid
-Claude models (Haiku/Sonnet/Opus 5.5, Fable 5.1), then Antigravity's Claude
+Claude models (Haiku/Sonnet 5.5, Opus 5.6, Fable 5.1), then Antigravity's Claude
 Opus/Sonnet 5.5 High. `ANTHROPIC_DEFAULT_MODEL` is Neon, but only as a fallback:
 a model saved with `/model` (or the settings `model` field) takes precedence.
 The `opus`/`sonnet`/`haiku`/`fable` aliases and `ANTHROPIC_SMALL_FAST_MODEL`

@@ -78,7 +78,7 @@
   # Curated work Claude/Codex lineup, shared by Mac and Omarchy.
   workClaudeSettings = pkgs.writeText "subscription-proxy-work-claude.json" (builtins.toJSON {
     env = {
-      ANTHROPIC_DEFAULT_OPUS_MODEL = "claude-opus-5-5";
+      ANTHROPIC_DEFAULT_OPUS_MODEL = "claude-opus-5-6";
       ANTHROPIC_DEFAULT_SONNET_MODEL = "claude-sonnet-5-5";
       ANTHROPIC_DEFAULT_HAIKU_MODEL = "claude-haiku-5-5";
       ANTHROPIC_DEFAULT_FABLE_MODEL = "claude-fable-5-1";
@@ -91,8 +91,8 @@
           label = "Claude Haiku 5.5";
         }
         {
-          model = "claude-opus-5-5";
-          label = "Claude Opus 5.5";
+          model = "claude-opus-5-6";
+          label = "Claude Opus 5.6";
         }
         {
           model = "claude-fable-5-1";
@@ -120,7 +120,7 @@
       # A fallback, not a forced selection: /model choices survive new sessions.
       ANTHROPIC_DEFAULT_MODEL = "gemini-4-neon-xhigh";
       ANTHROPIC_SMALL_FAST_MODEL = "claude-haiku-5-5";
-      ANTHROPIC_DEFAULT_OPUS_MODEL = "claude-opus-5-5";
+      ANTHROPIC_DEFAULT_OPUS_MODEL = "claude-opus-5-6";
       ANTHROPIC_DEFAULT_SONNET_MODEL = "claude-sonnet-5-5";
       ANTHROPIC_DEFAULT_HAIKU_MODEL = "claude-haiku-5-5";
       ANTHROPIC_DEFAULT_FABLE_MODEL = "claude-fable-5-1";
@@ -149,8 +149,8 @@
           label = "Claude Sonnet 5.5";
         }
         {
-          model = "claude-opus-5-5";
-          label = "Claude Opus 5.5";
+          model = "claude-opus-5-6";
+          label = "Claude Opus 5.6";
         }
         {
           model = "claude-fable-5-1";

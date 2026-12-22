@@ -2,19 +2,19 @@
 {config, pkgs, ...}: let
   pi = import ./pi.nix {inherit pkgs;};
   traces = import ./traces.nix {inherit pkgs;};
-  # Haiku 5.5 needs Claude Code >= 2.1.293. Pin the official release manifest
-  # independently of Omarchy's older nixpkgs lock; retain Nix's native wrapper.
+  # Opus 5.6 needs Claude Code >= 2.1.354 (Haiku 5.5 >= 2.1.293). Pin the
+  # official release manifest independently of nixpkgs; retain Nix's wrapper.
   claudeCode = pkgs.claude-code.override {
     manifest = {
-      version = "2.1.329";
+      version = "2.1.356";
       platforms = {
         linux-x64 = {
           binary = "claude.zst";
-          checksum = "e5e52a50cfab8a3573a4896846f499488d822b34e89a4994d8bc990aaf2846c4";
+          checksum = "5639b2e67d1ff634097a6d600113d422f326afb2ee7d0a0b47f5b565d97aa4dd";
         };
         linux-arm64 = {
           binary = "claude.zst";
-          checksum = "d5ffa30ef2d305feb76882125a7d2ed4524baf08843ebd21f4bff0409b2c62e9";
+          checksum = "efaaad804861f53dcf649b495eebfd00af446890d84d73c34cd7ef10e415d375";
         };
       };
     };

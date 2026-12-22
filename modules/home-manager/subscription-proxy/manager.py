@@ -29,7 +29,7 @@ GO_HEADERS = {"User-Agent": "$User-Agent", "x-opencode-session": "$session_id"}
 # Native-protocol groups created by the retired catalog reconciler.
 RETIRED_GO_GROUPS = {"xai": "opencode-go-responses", "claude": "opencode-go-messages"}
 CODEX_MODELS = ("gpt-6.1-sol", "gpt-6-astra", "gpt-6-luna")
-CLAUDE_MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1")
+CLAUDE_MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-6", "claude-fable-5-1")
 # Personal Pi runs on the personal Antigravity login (no personal Codex plan).
 ANTIGRAVITY_PI_MODELS = (
     ("gemini-4-neon-xhigh", "Gemini 4 Neon", 1048576),
@@ -68,6 +68,7 @@ PERSONAL_EXCLUDED_MODELS = {
         "claude-opus-4-7",
         "claude-opus-4-8",
         "claude-opus-5",
+        "claude-opus-5-5",
         "claude-sonnet-5",
         "claude-fable-5",
     ],
@@ -406,6 +407,8 @@ def apply_selection():
         env.update(ready.get(prefix + "Models", {}))
         if prefix + "Picker" in ready:
             data["modelPicker"] = ready[prefix + "Picker"]
+        if data.get("model") == "claude-opus-5-5":
+            data["model"] = "opus"
         private_json(path, data)
 
 
