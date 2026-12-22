@@ -24,6 +24,7 @@
   taskScopeInstructions = builtins.readFile ./agent-projects/task-scope-instructions.md;
   deploymentInstructions = builtins.readFile ./agent-projects/deployment-instructions.md;
   htmlReportInstructions = builtins.readFile ./agent-projects/html-report-instructions.md;
+  statusClaimsInstructions = builtins.readFile ./agent-projects/status-claims-instructions.md;
   publishReport = pkgs.writeShellApplication {
     name = "publish-report";
     runtimeInputs = [
@@ -147,6 +148,7 @@
         trigger only, e.g. "Load when John asks for a design report."
 
     ''
+    + statusClaimsInstructions
     + htmlReportInstructions
     + omarchyInstructions
     + config.agentProjects.hostInstructions;
@@ -158,6 +160,7 @@
     + deploymentInstructions
     + delegationInstructions
     + "\n"
+    + statusClaimsInstructions
     + htmlReportInstructions
     + omarchyInstructions
     + config.agentProjects.hostInstructions;
