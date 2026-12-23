@@ -33,13 +33,13 @@ shepherd, that authorizes the steps below, including telling children to
    - Flag optional extras (unrequested behavior, plumbing, or notes),
      oversized tests or fixtures, doc/comment churn, and line count
      disproportionate to the size of the problem.
-   Prefer a fresh-context reviewer on a different model or harness than the
-   implementer (e.g. a fresh reviewer subagent on another model, or a
-   read-only Switchyard task on another harness, archived with `stop_task`
-   once it reports) so the review is not anchored on the implementer's
-   choices; otherwise inspect the diff yourself. Send concrete trims back to
-   the child via `message_task` and re-check the updated diff before
-   wrapping.
+   Prefer a fresh-context reviewer on a different model than the implementer
+   (a reviewer subagent, or a read-only Switchyard task on a harness in the
+   project's `available_harnesses` from `list_projects`, archived with
+   `stop_task` once it reports) so the review is not anchored on the
+   implementer's choices; otherwise inspect the diff yourself. Send concrete
+   trims back to the child via `message_task` and re-check the updated diff
+   before wrapping.
 5. **Wrap.** When a child's work is reviewed, done, and verified, tell it to
    `/wrap` in one message without archiving itself, and to report the result in
    its final reply (not via `message_parent`).
