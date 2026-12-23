@@ -78,6 +78,23 @@
         "type": "github"
       }
     },
+    "desk-robot": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798057956,
+        "narHash": "sha256-pahkGqn8D5TMDY2so2HRHto3B0+WmkEbr8WKAidTKEc=",
+        "ref": "main",
+        "rev": "58bcaead79ea06b42c2cf3cd4bd8ac1e953656d9",
+        "revCount": 25,
+        "type": "git",
+        "url": "https://github.com/johnallen3d/desk-robot.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://github.com/johnallen3d/desk-robot.git"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -230,6 +247,7 @@
         "cliproxyModels": "cliproxyModels",
         "cliproxyPanel": "cliproxyPanel",
         "credits": "credits",
+        "desk-robot": "desk-robot",
         "home-manager": "home-manager",
         "lop": "lop",
         "marvin": "marvin",

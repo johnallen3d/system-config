@@ -9,6 +9,11 @@
       url = "git+https://github.com/johnallen3d/marvin.git?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    desk-robot = {
+      # Private source for Rocky on the web's containers; Omarchy builds them with its own Docker.
+      url = "git+https://github.com/johnallen3d/desk-robot.git?ref=main";
+      flake = false;
+    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       # Stay on Home Manager master while nixpkgs tracks nixos-unstable.
@@ -61,6 +66,7 @@
 
   outputs = {
     credits,
+    desk-robot,
     marvin,
     home-manager,
     lop,
@@ -107,7 +113,7 @@
             overlays = [(import ./lib/worktrunk-overlay.nix)];
           };
           extraSpecialArgs = {
-            inherit cliproxyModels cliproxyPanel credits full_name host lop marvin rex snap switchyard voxl;
+            inherit cliproxyModels cliproxyPanel credits desk-robot full_name host lop marvin rex snap switchyard voxl;
           };
           modules = [./hosts/${host}.nix];
         };
