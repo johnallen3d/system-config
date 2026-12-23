@@ -16,7 +16,14 @@
   # Omarchy's reserved physical LAN address, never the Tailscale interface.
   lanAddress = "192.168.4.26";
   # Arch's Docker and its compose plugin; the images build from the locked source.
-  compose = "/usr/bin/docker compose -f ${desk-robot}/web/compose.yaml";
+  # A user manager started before docker group membership needs newgrp, as in executor.nix;
+  # it keeps the environment, so Doppler's values stay out of the arguments.
+  compose = pkgs.writeShellScript "rocky-web-compose" ''
+    set -euo pipefail
+    cmd=(/usr/bin/docker compose -f ${desk-robot}/web/compose.yaml "$@")
+    if id -nG | grep -qw docker; then exec "''${cmd[@]}"; fi
+    SHELL=/bin/sh exec /usr/bin/newgrp docker -c "exec ''${cmd[*]@Q}"
+  '';
 in {
   home.activation.rockyWebState = lib.hm.dag.entryAfter ["writeBoundary"] ''
     $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -d -m 0700 ${lib.escapeShellArg state}
@@ -39,8 +46,8 @@ in {
         Restart = "always";
         RestartSec = 10;
         TimeoutStopSec = 60;
+        # No NoNewPrivileges: newgrp is setuid.
         UMask = "0077";
-        NoNewPrivileges = true;
       };
       Install.WantedBy = ["default.target"];
     };
