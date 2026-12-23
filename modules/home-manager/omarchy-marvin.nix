@@ -271,11 +271,11 @@
     fi
     exec ${lib.getExe package}
   '';
-  # Chat sidecar talks to the notes/marvin Rex tab via the rex CLI in the Home
-  # Manager profile; prepend the profile bin directory so rex is on PATH.
+  # Chat sidecar runs claude, and rex for local tab inspection, from the Home
+  # Manager profile; prepend the profile bin directory so both are on PATH.
   # Fetch Cloudflare Workers AI credentials for Clef-flash ingress from Doppler
   # into the service's private tmpfs RuntimeDirectory so neither the credentials
-  # nor DOPPLER_* env vars enter child rex/claude/agy processes, while keeping
+  # nor DOPPLER_* env vars enter child processes, while keeping
   # an encrypted offline fallback in StateDirectory.
   chatStart = pkgs.writeShellScript "marvin-chat-start" ''
     export PATH="${config.home.profileDirectory}/bin''${PATH:+:$PATH}"
@@ -345,8 +345,8 @@ in {
       Install.WantedBy = ["default.target"];
     };
 
-    # Chat sidecar bridged to the cmd+o notes/marvin Rex tab (running agy in
-    # ~/notes). Loopback only, reached through marvin's /api/chat proxy.
+    # Chat sidecar: runs headless Claude Code in ~/notes and reaches Switchyard
+    # over MCP. Loopback only, reached through marvin's /api/chat proxy.
     marvin-chat = {
       Unit = {
         Description = "Marvin chat agent sidecar (loopback backend)";
@@ -362,10 +362,6 @@ in {
           "MARVIN_URL=http://127.0.0.1:${toString port}"
           "MARVIN_PUBLIC_URL=https://marvin.jallen7usa.com"
           "MARVIN_CHAT_STATE=${chatState}"
-          "MARVIN_REX_SESSION=notes"
-          "MARVIN_REX_TAB=marvin"
-          "MARVIN_REX_CWD=${config.home.homeDirectory}/notes"
-          "MARVIN_REX_MODEL=gemini-4-hydrogen"
           "SWITCHYARD_MCP_URL=http://127.0.0.1:7391/mcp"
           "MARVIN_VOXL_URL=https://${config.omarchyVoxl.host}:${toString config.omarchyVoxl.port}/"
         ];

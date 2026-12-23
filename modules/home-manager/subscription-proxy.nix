@@ -114,11 +114,11 @@
     };
   });
   # Personal Claude uses only the personal gateway: the paid Claude login, plus
-  # Antigravity extras (AI Pro). Neon is the fallback default for new sessions.
+  # Antigravity extras chosen explicitly. Opus is the fallback default for new sessions.
   personalClaudeSettings = pkgs.writeText "subscription-proxy-personal-claude.json" (builtins.toJSON {
     env = {
       # A fallback, not a forced selection: /model choices survive new sessions.
-      ANTHROPIC_DEFAULT_MODEL = "gemini-4-neon-xhigh";
+      ANTHROPIC_DEFAULT_MODEL = "claude-opus-5-6";
       ANTHROPIC_SMALL_FAST_MODEL = "claude-haiku-5-5";
       ANTHROPIC_DEFAULT_OPUS_MODEL = "claude-opus-5-6";
       ANTHROPIC_DEFAULT_SONNET_MODEL = "claude-sonnet-5-5";
@@ -130,16 +130,6 @@
       # Non-native IDs borrow a known client capability profile. Gemini keeps
       # Sonnet 4.6's conservative 200k window, well under its 1M upstream limit.
       options = [
-        {
-          model = "gemini-4-neon-xhigh";
-          label = "Gemini 4 Neon";
-          behavesAs = "claude-sonnet-4-6";
-        }
-        {
-          model = "gemini-4-hydrogen-xhigh";
-          label = "Gemini 4 Hydrogen";
-          behavesAs = "claude-sonnet-4-6";
-        }
         {
           model = "claude-haiku-5-5";
           label = "Claude Haiku 5.5";
@@ -155,6 +145,16 @@
         {
           model = "claude-fable-5-1";
           label = "Claude Fable 5.1";
+        }
+        {
+          model = "gemini-4-neon-xhigh";
+          label = "Gemini 4 Neon";
+          behavesAs = "claude-sonnet-4-6";
+        }
+        {
+          model = "gemini-4-hydrogen-xhigh";
+          label = "Gemini 4 Hydrogen";
+          behavesAs = "claude-sonnet-4-6";
         }
         {
           model = "claude-opus-5-5-high";

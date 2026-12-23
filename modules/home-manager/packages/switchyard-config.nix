@@ -71,7 +71,7 @@ in {
         work = ["miller" "drummer"];
       };
       # "HARNESS[:MODEL]" or a round-robin list per profile group; unset groups use claude.
-      harnesses.personal = ["claude" "agy:gemini-4-neon-high"];
+      harnesses.personal = ["claude"];
       # Paths the Inbox skips. Older switchyard binaries ignore this key.
       inbox.exclude = ["~/notes"];
       # Rosé Pine names for the managed theme's colours.

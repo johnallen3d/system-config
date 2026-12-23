@@ -256,9 +256,9 @@ Completions): Gemini 4 Neon, Hydrogen and Argon, Gemini 3.8 Flash, and Claude
 Opus/Sonnet 5.5 High. Moving onto that provider sets the default model to
 `gemini-4-neon-xhigh` once; later choices are preserved.
 
-Personal Claude Code's picker lists Gemini 4 Neon and Hydrogen, the paid
-Claude models (Haiku/Sonnet 5.5, Opus 5.6, Fable 5.1), then Antigravity's Claude
-Opus/Sonnet 5.5 High. `ANTHROPIC_DEFAULT_MODEL` is Neon, but only as a fallback:
+Personal Claude Code's picker lists the paid Claude models (Haiku/Sonnet
+5.5, Opus 5.6, Fable 5.1), then Gemini 4 Neon and Hydrogen, then Antigravity's Claude
+Opus/Sonnet 5.5 High. `ANTHROPIC_DEFAULT_MODEL` is Opus 5.6, but only as a fallback:
 a model saved with `/model` (or the settings `model` field) takes precedence.
 The `opus`/`sonnet`/`haiku`/`fable` aliases and `ANTHROPIC_SMALL_FAST_MODEL`
 resolve to the paid Claude models, so managed agent roles stay on real Claude.
@@ -288,8 +288,9 @@ as `oauth.model-alias` forks of the upstream `-xhigh`/`-high` models, keeping
 any aliases added in the panel. For Neon, `subscription-proxy.nix` also derives
 a catalog exposing all four upstream effort variants (`gemini-4-neon-{low,medium,high,xhigh}`)
 with distinct display names (and `"Gemini 4 Neon"` on the bare alias) so `agy`
-enables `/effort` and `--effort`, defaulting Switchyard (`agy:gemini-4-neon-high`)
-and new bare `agy` sessions (`Gemini 4 Neon (High)`) to `high`. The personal
+enables `/effort` and `--effort`, defaulting new bare `agy` sessions
+(`Gemini 4 Neon (High)`) to `high`. Switchyard does not offer agy for new
+tasks; start `agy` directly from the CLI. The personal
 server seed and catalog reload also merge `oauth.excluded-models` to hide unused
 legacy Claude, `gpt-image-*`, older Codex, and unused Antigravity models so the
 personal gateway stays safely under `agy`'s 32 custom-model placeholder cap
