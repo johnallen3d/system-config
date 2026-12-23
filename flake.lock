@@ -81,11 +81,11 @@
     "desk-robot": {
       "flake": false,
       "locked": {
-        "lastModified": 1798060932,
-        "narHash": "sha256-5Ukm+sMg48HNW41FVDdFyBBY07PdPOocuSgSebYU9+E=",
+        "lastModified": 1798062131,
+        "narHash": "sha256-7ZlQL6QNjY9+07cG4pZ1Q6m6cg7jvMrH3kvmwdY2KWs=",
         "ref": "main",
-        "rev": "07b3a6858adafc7be14d863c1899d2bf1357d24c",
-        "revCount": 27,
+        "rev": "23d98be48784978f34f9e7f50eab0db2ef34974b",
+        "revCount": 28,
         "type": "git",
         "url": "https://github.com/johnallen3d/desk-robot.git"
       },
