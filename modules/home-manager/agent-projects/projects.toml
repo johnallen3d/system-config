@@ -97,6 +97,14 @@ clone_url = ""
 hosts = ["m4-mbp"]
 
 [[personal]]
+# Talking Rocky assistant (third-party, from cgro00/desk-robot): uses the Mac's
+# mic and speakers. No remote of our own yet, so nothing to clone.
+path = "~/dev/src/playground/desk-robot"
+tracker = "fizzy:6284043/03hgzyrf6tvfg7g250oc4c22r"
+clone_url = ""
+hosts = ["m4-mbp"]
+
+[[personal]]
 # Clef decision-model CLI (Rust). Cards live on the system-config board.
 path = "~/dev/src/playground/snap"
 tracker = "fizzy:6284043/03gv1w497my2qlkqbmngcmfsi"
