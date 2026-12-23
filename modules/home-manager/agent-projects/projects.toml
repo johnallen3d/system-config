@@ -105,6 +105,14 @@ clone_url = "https://github.com/johnallen3d/desk-robot.git"
 hosts = ["m4-mbp"]
 
 [[personal]]
+# Picture-and-word display for the time of day, on an Apollo M-1 LED panel
+# (WLED).
+path = "~/dev/src/playground/aac-display"
+tracker = "fizzy:6284043/03hh0nxvfakvu5tm0hugptax0"
+clone_url = "https://github.com/johnallen3d/aac-display.git"
+hosts = ["m4-mbp"]
+
+[[personal]]
 # Clef decision-model CLI (Rust). Cards live on the system-config board.
 path = "~/dev/src/playground/snap"
 tracker = "fizzy:6284043/03gv1w497my2qlkqbmngcmfsi"
