@@ -8,9 +8,10 @@ There is no custom OAuth/login/key editor: use the upstream panel.
 ## Accounts and separation
 
 - Personal service: personal Claude (paid) and Antigravity (AI Pro) OAuth, port
-  8317. Its Codex login is a free tier that no client uses.
+  8317. Its Codex login is a free tier that does not serve `gpt-6.1-sol`.
 - Work service: work Codex OAuth, work Claude OAuth, work OpenCode Go key, port 8318.
-- Personal Pi: personal Antigravity models (`subscription-antigravity`), Neon default.
+- Personal Pi: `subscription-codex`, `gpt-6.1-sol` default; it won't answer until a
+  paid personal Codex plan is logged in. Antigravity models stay selectable.
 - Work Pi: work Codex and curated non-Claude Go models.
 - Work Claude Code: the work proxy's Anthropic endpoint. Claude is not used in Pi.
 - Personal Claude Code: personal proxy's Messages endpoint; the paid Claude
@@ -171,7 +172,8 @@ that key is configured; they never retain a silent native/direct Go fallback.
 Presence/readiness alone does not prove inference works. Restart agents in the
 intended directory when convenient, never automatically merely to refresh env.
 
-Pi adds `subscription-codex` and work-only `subscription-go`, preserving unrelated
+Pi adds `subscription-codex`, personal-only `subscription-antigravity` and
+work-only `subscription-go`, preserving unrelated
 user providers. Client keys are resolved by a command at request time, not
 embedded in Nix. Selected work subagents use `subscription-go/go/<model>`.
 `PI_CODING_AGENT_DIR` and `CLAUDE_CONFIG_DIR` still come from the shared Amfaro
@@ -251,10 +253,11 @@ picker in `~/.config/claude-personal/settings.json`; permissions, hooks,
 plugins, sessions and unrelated settings are preserved. The personal client key
 authenticates only against port **8317**; work keys/accounts are never used.
 
-Personal Pi gets one provider, `subscription-antigravity` (OpenAI Chat
-Completions): Gemini 4 Neon, Hydrogen and Argon, Gemini 3.8 Flash, and Claude
-Opus/Sonnet 5.5 High. Moving onto that provider sets the default model to
-`gemini-4-neon-xhigh` once; later choices are preserved.
+Personal Pi defaults to `subscription-codex` with `gpt-6.1-sol`, reapplied on
+every rebuild, which needs a paid personal Codex login on the gateway.
+`subscription-antigravity` (OpenAI Chat Completions) remains an explicit choice:
+Gemini 4 Neon, Hydrogen and Argon, Gemini 3.8 Flash, and Claude Opus/Sonnet 5.5
+High.
 
 Personal Claude Code's picker lists the paid Claude models (Haiku/Sonnet
 5.5, Opus 5.6, Fable 5.1), then Gemini 4 Neon and Hydrogen, then Antigravity's Claude

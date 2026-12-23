@@ -30,7 +30,7 @@ GO_HEADERS = {"User-Agent": "$User-Agent", "x-opencode-session": "$session_id"}
 RETIRED_GO_GROUPS = {"xai": "opencode-go-responses", "claude": "opencode-go-messages"}
 CODEX_MODELS = ("gpt-6.1-sol", "gpt-6-astra", "gpt-6-luna")
 CLAUDE_MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-6", "claude-fable-5-1")
-# Personal Pi runs on the personal Antigravity login (no personal Codex plan).
+# Extra personal Pi models, chosen explicitly; both Pi profiles default to Codex.
 ANTIGRAVITY_PI_MODELS = (
     ("gemini-4-neon-xhigh", "Gemini 4 Neon", 1048576),
     ("gemini-4-hydrogen-xhigh", "Gemini 4 Hydrogen", 1048576),
@@ -39,8 +39,7 @@ ANTIGRAVITY_PI_MODELS = (
     ("claude-opus-5-5-high", "Claude Opus 5.5 (High, Antigravity)", 1000000),
     ("claude-sonnet-5-5-high", "Claude Sonnet 5.5 (High, Antigravity)", 1000000),
 )
-ANTIGRAVITY_DEFAULT = "gemini-4-neon-xhigh"
-PI_PROVIDER = {"personal": "subscription-antigravity", "work": "subscription-codex"}
+PI_PROVIDER = "subscription-codex"
 # Personal Claude: the paid Claude login plus these Antigravity extras.
 PERSONAL_CLAUDE_EXTRAS = ("claude-opus-5-5-high", "claude-sonnet-5-5-high", "gemini-4-neon-xhigh", "gemini-4-hydrogen-xhigh")
 # agy (gateway mode) sends Gemini 4 IDs without the effort suffix, which
@@ -351,17 +350,15 @@ def client_config(command, claude_settings=None, personal_claude_settings=None):
         path = Path.home() / ".config" / dirname / "models.json"
         data = load_json(path)
         providers = data.setdefault("providers", {})
+        providers["subscription-codex"] = {
+            "baseUrl": endpoints[profile] + "/v1", "api": "openai-responses", "authHeader": True,
+            "apiKey": f"!{shlex.quote(command)} client-key {profile}",
+            "models": [model(m) for m in CODEX_MODELS]}
         if profile == "personal":
-            providers.pop("subscription-codex", None)
             providers["subscription-antigravity"] = {
                 "baseUrl": endpoints[profile] + "/v1", "api": "openai-completions", "authHeader": True,
                 "apiKey": f"!{shlex.quote(command)} client-key personal",
                 "models": [dict(model(i), name=n, contextWindow=w) for i, n, w in ANTIGRAVITY_PI_MODELS]}
-        else:
-            providers["subscription-codex"] = {
-                "baseUrl": endpoints[profile] + "/v1", "api": "openai-responses", "authHeader": True,
-                "apiKey": f"!{shlex.quote(command)} client-key {profile}",
-                "models": [model(m) for m in CODEX_MODELS]}
         if profile == "work":
             providers["subscription-go"] = {
                 "baseUrl": endpoints[profile] + "/v1", "api": "openai-completions", "authHeader": True,
@@ -383,13 +380,11 @@ def apply_selection():
             continue
         path = Path.home() / ".config" / dirname / "settings.json"
         data = load_json(path)
-        provider = PI_PROVIDER[profile]
-        if data.get("defaultProvider") != provider:
-            # Switching providers: start on the managed default, then preserve
-            # later choices (Codex IDs do not exist on Antigravity).
-            data["defaultProvider"] = provider
+        if data.get("defaultProvider") != PI_PROVIDER:
+            data["defaultProvider"] = PI_PROVIDER
             if profile == "personal":
-                data["defaultModel"] = ANTIGRAVITY_DEFAULT
+                # A saved Gemini ID does not exist on Codex.
+                data["defaultModel"] = CODEX_MODELS[0]
         for entry in data.get("subagents", {}).get("agentOverrides", {}).values():
             old = entry.get("model", "")
             if old.startswith("opencode-go/"):
@@ -459,7 +454,7 @@ def deactivate(profile, claude=False):
             dirname = "pi" if profile == "personal" else "pi-work"
             path = Path.home() / ".config" / dirname / "settings.json"
             data = load_json(path)
-            if data.get("defaultProvider") in PI_PROVIDER.values():
+            if data.get("defaultProvider") in (PI_PROVIDER, "subscription-antigravity"):
                 data["defaultProvider"] = backup.get(profile, {}).get("defaultProvider", "openai-codex")
             for entry in data.get("subagents", {}).get("agentOverrides", {}).values():
                 old = entry.get("model", "")
@@ -487,9 +482,8 @@ def activate(profile, claude=False):
         selected = load_json(ROOT / "selected.json")
         selected.update(claude=True, claudeModels=mapped)
     else:
-        upstream = "antigravity" if profile == "personal" else "codex"
-        if not provider_ready(profile, upstream):
-            raise ValueError(f"{profile}: complete and verify central {upstream} login first.")
+        if not provider_ready(profile, "codex"):
+            raise ValueError(f"{profile}: complete and verify central codex login first.")
         # Codex can be selected before Go provisioning. Work Go subagents are
         # still mapped to the gateway: absent central keys must fail there,
         # never silently retain a native/direct Go account.

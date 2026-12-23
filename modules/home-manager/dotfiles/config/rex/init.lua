@@ -11,7 +11,6 @@ require("config.keymaps")
 
 require("switchyard")
 require("actions.yem")
-require("actions.marvin")
 require("actions.paste-image")
 require("actions.update-system")
 require("actions.scratch")
