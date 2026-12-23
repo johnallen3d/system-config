@@ -143,8 +143,12 @@ in {
   # ~/.config/rex (Mac-only, below). Exit 4 means no server is running.
   home.activation.rexConfigReload = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin
     (lib.hm.dag.entryAfter ["linkGeneration"] ''
-      rex=${lib.escapeShellArg "${config.home.homeDirectory}/.local/bin/rex"}
-      if [ -z "''${DRY_RUN:-}" ] && [ -x "$rex" ]; then
+      rex=${lib.escapeShellArg "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"}
+      if [ -n "''${DRY_RUN:-}" ]; then
+        :
+      elif [ ! -x "$rex" ]; then
+        echo "warning: rex config reload skipped ($rex not found); press shift+cmd+r in Rex" >&2
+      else
         status=0
         out=$(env -u REX_SERVER "$rex" --autostart=false --timeout 5s config reload 2>&1) || status=$?
         if [ "$status" -ne 0 ] && [ "$status" -ne 4 ]; then
