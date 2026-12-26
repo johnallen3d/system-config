@@ -14,6 +14,14 @@
     john.allen ALL=(ALL) NOPASSWD: /run/current-system/sw/bin/darwin-rebuild
   '';
 
+  # Drop dead SSH clients after ~90s. macOS caps sshd at 42 instances, and
+  # sessions stranded by sleep otherwise hold slots until every new connection
+  # is reset. `enable` stays unset so macOS keeps managing Remote Login.
+  services.openssh.extraConfig = ''
+    ClientAliveInterval 30
+    ClientAliveCountMax 3
+  '';
+
   # services = {karabiner-elements = {enable = true;};};
 
   system = {
