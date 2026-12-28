@@ -54,6 +54,7 @@
     ".config/pi-work/skills/${name}/SKILL.md".source = source;
     ".config/claude-gmatter/skills/${name}/SKILL.md".source = source;
   }) {
+    coordinator = ./agent-skills/coordinator-work/SKILL.md;
     shepherd = ./agent-skills/shepherd-work/SKILL.md;
     talking-to-debbie = ./agent-skills/talking-to-debbie/SKILL.md;
   };

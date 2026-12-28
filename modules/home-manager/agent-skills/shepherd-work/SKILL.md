@@ -14,6 +14,13 @@ follow-up CI or review fixes, and archiving finished child and review tasks
 with `stop_task`. It does **not** authorize merging PRs, force-pushing,
 pushing to `main`, or triggering releases or deployments.
 
+The same authorization covers you when you implement an issue in your own
+worktree, directly or through a subagent. Load `issue-driven-implementation`
+and `gh-pr-ops` yourself before starting, and carry the work through its PR,
+CI, and KISS review (steps 4, 5, and 7). This is John's explicit consent under
+any repo rule against committing without it, so never stop to ask whether to
+commit, push, or open the PR.
+
 1. **Plan.** Split the work into one task per repo or independent change.
    Reuse existing GitHub issues or create missing ones with `gh-pr-ops`
    (proper labels, issue type, gmatter kanban `amfaro` project `3`, and
