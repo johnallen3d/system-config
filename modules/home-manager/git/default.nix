@@ -7,18 +7,12 @@
   ssh = "${config.home.homeDirectory}/.ssh";
   email = "john@threedogconsulting.com";
 in {
-  programs.difftastic = {
-    enable = true;
-  };
-
   programs.git = {
     enable = true;
     settings = {
       diff = {
-        external = "difft";
         algorithm = "histogram";
         colorMoved = "plain";
-        mnemonicPrefix = true;
       };
       user = {
         name = "${full_name}";
@@ -45,7 +39,7 @@ in {
         sort = "-committerdate";
       };
       color = {
-        ui = "always";
+        ui = "auto";
       };
       "color \"diff\"" = {
         commit = "green";
