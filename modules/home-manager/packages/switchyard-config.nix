@@ -61,6 +61,18 @@ in {
         host = "omarchy";
         url = "http://omarchy.taila14c2.ts.net:7391";
       };
+      # Tailscale stable device IDs expected to call the server. "log" records
+      # any other caller and refuses nobody. Only Omarchy's server reads this,
+      # at startup, so restart switchyard-server there after a change.
+      access = {
+        mode = "log";
+        devices = {
+          johns-macbook-pro = "nTjWz52N2H11CNTRL";
+          omarchy = "nfmte87JHY11CNTRL";
+          miller = "nufrTpWMdt11CNTRL";
+          drummer = "nCCZtjV2wm11CNTRL";
+        };
+      };
       # Rex host labels offered across pickers and background tracking; the
       # running host's own label is deduplicated at runtime.
       hosts = ["m4-mbp" "miller" "drummer" "omarchy"];
