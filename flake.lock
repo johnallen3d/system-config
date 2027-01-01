@@ -143,11 +143,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798834202,
-        "narHash": "sha256-JNJboh3mVIWIUA74Pvi0Ro6xVliN2/7Or4u+SoYKxss=",
+        "lastModified": 1798840720,
+        "narHash": "sha256-/BiOLZDJR+utyk6Cp5JP+Md7WSRGhrU97sEyGcIMS4c=",
         "ref": "main",
-        "rev": "5a8e91b2660d469ab9d089d1a86c2142919cee7e",
-        "revCount": 567,
+        "rev": "3b4e304407e7e8226fc734b80646f044b23582be",
+        "revCount": 576,
         "type": "git",
         "url": "https://github.com/johnallen3d/marvin.git"
       },
