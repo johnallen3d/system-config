@@ -327,6 +327,7 @@ in {
           "VAULT_DIR=${config.home.homeDirectory}/notes"
           "MARVIN_CHAT_URL=http://127.0.0.1:${toString chatPort}"
           "MARVIN_HA_URL=${haUrl}"
+          "MARVIN_BABEL_PRESENCE=input_boolean.charlie_presence"
           "MARVIN_COMPUTER_HOST=omarchy"
           "MARVIN_VOXL_UPSTREAM=http://127.0.0.1:${toString config.omarchyVoxl.port}"
           "MARVIN_VOXL_USER=${config.home.username}"
