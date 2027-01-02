@@ -117,6 +117,9 @@ in {
   targets.darwin = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     linkApps.enable = false;
     copyApps.enable = true;
+    # Vorssaint ignores folder keys in its managed settings.plist (they are
+    # machine-local), so set this one directly. It is read on every save.
+    defaults."com.vorssaint.utils".screenshotSaveFolder = "~/Downloads";
   };
 
   home.activation.llmUsageState = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin
