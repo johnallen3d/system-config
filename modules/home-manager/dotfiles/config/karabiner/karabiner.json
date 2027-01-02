@@ -195,6 +195,14 @@
           },
           "ignore": true,
           "manipulate_caps_lock_led": false
+        },
+        {
+          "disable_built_in_keyboard_if_exists": true,
+          "identifiers": {
+            "is_keyboard": true,
+            "product_id": 1,
+            "vendor_id": 18003
+          }
         }
       ],
       "fn_function_keys": [
