@@ -113,6 +113,14 @@ clone_url = "https://github.com/johnallen3d/aac-display.git"
 hosts = ["m4-mbp"]
 
 [[personal]]
+# 3D-printed lap stand for the Corne (build123d CAD scripts). No remote, so
+# nothing to clone.
+path = "~/dev/src/playground/lap-keeb"
+tracker = "fizzy:6284043/03hj50u8ocrmooluan743w9ew"
+clone_url = ""
+hosts = ["m4-mbp"]
+
+[[personal]]
 # Clef decision-model CLI (Rust). Cards live on the system-config board.
 path = "~/dev/src/playground/snap"
 tracker = "fizzy:6284043/03gv1w497my2qlkqbmngcmfsi"
