@@ -346,6 +346,25 @@ EOF
       # stay local. See vorssaintRestart for applying changes.
       ".config/vorssaint/settings.plist".source = ./dotfiles/vorssaint-settings.plist;
 
+      # Ardia only reads these, so Settings changes stay local to the app.
+      # `ardia config set` and `ardia theme set` can't write them; edit here.
+      ".config/ardia/config.json".source = (pkgs.formats.json {}).generate "ardia-config.json" {
+        "$schema" = "./config.schema.json";
+        theme = "custom";
+        settings = {
+          bookmarksImportDismissed = true;
+          shortcuts = {
+            searchTabs = "cmd+shift+a";
+            focusCommandBar = "cmd+k";
+          };
+          searchSuggestions = false;
+          commandBarHistory = false;
+        };
+      };
+      ".config/ardia/themes/custom.json".source = (pkgs.formats.json {}).generate "ardia-theme.json" {
+        layout.hide = ["newTab"];
+      };
+
       ".config/rex" = {
         source = ./dotfiles/config/rex;
         recursive = true;
