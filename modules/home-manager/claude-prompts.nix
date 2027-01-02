@@ -37,6 +37,8 @@
       padding = 0;
     };
   };
+  # Classic renderer: the conversation lands in the terminal's own scrollback.
+  personalSettings = footerSettings // {tui = "default";};
   workSettings = footerSettings // {outputStyle = "ELI5";};
   # Pre-allowed tools, merged into each profile's permissions.allow.
   # Atuin's MCP tools are read-only.
@@ -204,7 +206,7 @@ in {
     if [ -z "''${DRY_RUN_CMD:-}" ]; then
       for profile in claude-personal claude-gmatter; do
         settings="$HOME/.config/$profile/settings.json"
-        managed=${lib.escapeShellArg (builtins.toJSON footerSettings)}
+        managed=${lib.escapeShellArg (builtins.toJSON personalSettings)}
         plugins=${lib.escapeShellArg (builtins.toJSON personalPluginPaths)}
         if [ "$profile" = claude-gmatter ]; then
           managed=${lib.escapeShellArg (builtins.toJSON workSettings)}
